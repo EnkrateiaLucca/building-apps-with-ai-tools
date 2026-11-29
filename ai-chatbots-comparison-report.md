@@ -1,4 +1,4 @@
-# AI Chatbot Comparison Report: ChatGPT, Claude, and Gemini (2025)
+# AI Chatbot Comparison Report: ChatGPT, Claude, and Gemini (2026)
 
 ## Executive Summary
 
@@ -7,17 +7,17 @@ This report compares the main features and capabilities of the three leading AI 
 ## Platform Overview
 
 ### ChatGPT (OpenAI)
-- **Latest Models**: GPT-4o, GPT-4, GPT-3.5 Turbo variants
+- **Latest Models**: GPT-6.2 Astra (frontier) and GPT-6.2 Sol (everyday) on paid plans
 - **Focus**: Conversational AI, coding assistance, creative writing
 - **Key Strength**: Broad versatility and extensive ecosystem
 
 ### Claude (Anthropic) 
-- **Latest Models**: Claude 4 Opus, Claude Sonnet 4 (Released May 2025)
+- **Latest Models**: Claude Fable 5.2, Opus 5.5, Sonnet 5.5, Haiku 5.5 (all with a 1M-token context window)
 - **Focus**: Safety, reasoning, and ethical AI interactions
 - **Key Strength**: Advanced reasoning and computer use capabilities
 
 ### Gemini (Google)
-- **Latest Models**: Gemini 2.5 Flash, Gemini 2.5 Pro, Gemini 2.0 Flash
+- **Latest Models**: Gemini 4 family (Carbon, Neon, Hydrogen, Argon)
 - **Focus**: Multimodal AI and Google ecosystem integration
 - **Key Strength**: Video understanding and Google services integration
 
@@ -31,13 +31,12 @@ This report compares the main features and capabilities of the three leading AI 
 | **Code Generation** | ✅ Strong | ✅ Industry-leading | ✅ Strong |
 | **Reasoning** | ✅ Good | ✅ Hybrid reasoning with thinking time | ✅ Advanced reasoning |
 | **Function Calling** | ✅ Yes | ✅ Yes | ✅ Yes |
-| **Context Window** | 16K-128K tokens | Up to hours of work | 8K-1M+ tokens |
 
 ### Multimodal Capabilities
 
 | Feature | ChatGPT | Claude | Gemini |
 |---------|---------|---------|---------|
-| **Image Analysis** | ✅ GPT-4o | ✅ Yes | ✅ Yes |
+| **Image Analysis** | ✅ Yes | ✅ Yes | ✅ Yes |
 | **Video Understanding** | ❌ Limited | ❌ Limited | ✅ Advanced (2025 feature) |
 | **Audio/Voice** | ✅ Voice mode | ✅ Voice mode | ✅ Live API with audio |
 | **File Upload** | ✅ Multiple formats | ✅ Any file type | ✅ PDF, images, videos |
@@ -62,7 +61,7 @@ This report compares the main features and capabilities of the three leading AI 
 - **Financial Analysis**: Specialized tools for financial services (July 2025)
 
 #### Gemini (2025 Updates)
-- **Gemini 2.0 Live API**: Real-time multimodal interactions
+- **Live API**: Real-time multimodal interactions
 - **Advanced Video Analysis**: Frame-by-frame analysis with custom FPS
 - **YouTube Integration**: Direct video URL processing
 - **Google Search Integration**: Native web search capabilities
@@ -80,24 +79,6 @@ This report compares the main features and capabilities of the three leading AI 
 | **Enterprise** | ✅ ChatGPT Enterprise | ✅ Claude Team/Enterprise | ✅ Workspace integration |
 | **Third-party Integrations** | ✅ Extensive | ✅ JIRA, Zapier, Intercom | ✅ Google Workspace native |
 
-### Pricing Models
-
-#### ChatGPT
-- **Free Tier**: GPT-3.5 Turbo with limitations
-- **Plus ($20/month)**: GPT-4 access, higher limits
-- **Enterprise**: Custom pricing
-
-#### Claude
-- **Free Tier**: Claude Sonnet 4 access
-- **Pro ($20/month)**: Claude 4 Opus access
-- **Team/Enterprise**: Custom pricing
-- **API Pricing**: $3-$75 per million tokens depending on model
-
-#### Gemini
-- **Free Tier**: Gemini 2.5 Flash with limits
-- **Gemini Advanced**: Part of Google One AI Premium
-- **Enterprise**: Workspace integration pricing
-
 ## Unique Differentiators
 
 ### ChatGPT Strengths
@@ -107,7 +88,7 @@ This report compares the main features and capabilities of the three leading AI 
 - Reliable performance across diverse tasks
 
 ### Claude Strengths  
-- **Computer Use**: Revolutionary autonomous computer navigation
+- **Computer Use**: Autonomous computer navigation
 - **Claude Code**: Dedicated developer command-line tool
 - **Hybrid Reasoning**: Adjustable thinking time for complex problems
 - **Safety Focus**: Advanced constitutional AI and safety measures
@@ -154,4 +135,4 @@ The choice between platforms increasingly depends on specific use cases rather t
 
 ---
 
-*Report compiled July 2025 based on latest available information and documentation.*
+*Updated November 2026 based on the vendors' current model documentation.*
