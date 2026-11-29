@@ -21,8 +21,8 @@ Cursor Rules are your way of teaching the AI assistant how to work with your spe
 
 ## Understanding the Evolution
 
-### The Old Way: .cursorrules
-Originally, Cursor used a single `.cursorrules` file at the project root. This approach had serious limitations:
+### The Old Way: .cursorrules (legacy)
+Originally, Cursor used a single `.cursorrules` file at the project root. It is legacy now: Cursor's current rules documentation no longer mentions it, so don't start new projects with it. The approach had serious limitations:
 
 ```
 project/
@@ -54,6 +54,28 @@ project/
 └── components/
 ```
 
+Each `.mdc` file starts with a frontmatter block that tells Cursor when to use it:
+
+```markdown
+---
+description: What this rule is for (the agent reads this)
+globs: src/**/*.js
+alwaysApply: false
+---
+```
+
+Cursor shows four rule types, set by that frontmatter:
+
+| Type | Frontmatter |
+|---|---|
+| **Always Apply** | `alwaysApply: true` (globs and description are ignored) |
+| **Apply Intelligently** | `alwaysApply: false`, a `description`, no `globs`: the agent pulls the rule in when relevant |
+| **Apply to Specific Files** | `alwaysApply: false` with `globs` (several patterns as one comma-separated value) |
+| **Apply Manually** | `alwaysApply: false`, no `description`, no `globs`: used only when you @-mention the rule |
+
+### The Plain-Markdown Alternative: AGENTS.md
+If you don't need any of that, put your instructions in an `AGENTS.md` file at the project root: plain markdown, no frontmatter. Cursor also reads `AGENTS.md` files in subfolders; they combine with the root one, and the more specific file wins. Note that a plain `.md` file *inside* `.cursor/rules/` is ignored. See [`demos/2-cursor-walkthrough/AGENTS.md`](../demos/2-cursor-walkthrough/AGENTS.md) for an example.
+
 ## Setting Up Your Rules Structure
 
 ### Step 1: Create the Rules Directory
@@ -61,8 +83,12 @@ project/
 mkdir -p .cursor/rules
 ```
 
-### Step 2: Plan Your Rule Categories
-For a typical JavaScript/HTML app, consider these categories:
+### Step 2: Start Simple
+Cursor's own advice: start with a few rules and add one only when you notice the agent making the same mistake repeatedly.
+- **Reference files instead of copying them**: point a rule at an example file (`@templates/component.js`) rather than pasting its contents.
+- **Don't paste style guides**: use a linter; the agent already knows common style conventions.
+
+As your project grows, these are the categories a typical JavaScript/HTML app ends up with:
 
 1. **General Rules** - Apply to all files
 2. **Frontend Rules** - React/Vue/HTML components
@@ -76,8 +102,10 @@ For a typical JavaScript/HTML app, consider these categories:
 ### Example 1: General Rules (general.mdc)
 
 ```markdown
-Description: General JavaScript Coding Standards
-Globs: *
+---
+description: General JavaScript Coding Standards
+alwaysApply: true
+---
 
 # General Guidelines
 
@@ -118,8 +146,11 @@ function getData(id) {
 ### Example 2: Frontend Rules (frontend.mdc)
 
 ```markdown
-Description: React Component Standards
-Globs: **/*.jsx, **/*.tsx, **/components/**/*.js
+---
+description: React Component Standards
+globs: **/*.jsx, **/*.tsx, **/components/**/*.js
+alwaysApply: false
+---
 
 # React Development Rules
 
@@ -127,7 +158,7 @@ Globs: **/*.jsx, **/*.tsx, **/components/**/*.js
 - Use functional components with hooks (no class components)
 - Keep components focused and single-purpose
 - Extract reusable logic into custom hooks
-- Place PropTypes or TypeScript interfaces at the top
+- Place TypeScript interfaces for props at the top
 
 ## State Management
 - Use local state for component-specific data
@@ -138,7 +169,6 @@ Globs: **/*.jsx, **/*.tsx, **/components/**/*.js
 ```jsx
 // Good: Clean functional component
 import { useState, useEffect } from 'react';
-import PropTypes from 'prop-types';
 import { useUserData } from '../hooks/useUserData';
 import './UserProfile.css';
 
@@ -156,10 +186,6 @@ const UserProfile = ({ userId }) => {
   );
 };
 
-UserProfile.propTypes = {
-  userId: PropTypes.string.isRequired
-};
-
 export default UserProfile;
 ```
 
@@ -172,8 +198,11 @@ export default UserProfile;
 ### Example 3: Backend Rules (backend.mdc)
 
 ```markdown
-Description: Node.js API Development Standards
-Globs: **/api/**/*.js, **/server/**/*.js, **/routes/**/*.js
+---
+description: Node.js API Development Standards
+globs: **/api/**/*.js, **/server/**/*.js, **/routes/**/*.js
+alwaysApply: false
+---
 
 # Backend API Guidelines
 
@@ -194,7 +223,7 @@ Globs: **/api/**/*.js, **/server/**/*.js, **/routes/**/*.js
 // Good: Well-structured API endpoint
 router.post('/users', 
   validateInput(userSchema),
-  rateLimit({ max: 5, windowMs: 60000 }),
+  rateLimit({ limit: 5, windowMs: 60000 }),
   async (req, res, next) => {
     try {
       const user = await userService.create(req.body);
@@ -219,8 +248,11 @@ router.post('/users',
 ### Example 4: Testing Rules (testing.mdc)
 
 ```markdown
-Description: Testing Standards
-Globs: **/*.test.js, **/*.spec.js, **/tests/**/*.js
+---
+description: Testing Standards
+globs: **/*.test.js, **/*.spec.js, **/tests/**/*.js
+alwaysApply: false
+---
 
 # Testing Guidelines
 
@@ -262,13 +294,15 @@ describe('UserService', () => {
 
 ## Advanced Patterns
 
-### Pattern 1: Auto-Attached Rules
+### Pattern 1: Apply to Specific Files
 Rules that automatically apply when working with specific file types:
 
 ```markdown
-Description: Auto-format HTML files
-Globs: **/*.html
-Type: Auto Attached
+---
+description: HTML standards
+globs: **/*.html
+alwaysApply: false
+---
 
 # HTML Standards
 - Use semantic HTML5 elements
@@ -281,8 +315,11 @@ Type: Auto Attached
 Reference other files within your rules:
 
 ```markdown
-Description: Component Library Standards
-Globs: **/components/**
+---
+description: Component Library Standards
+globs: **/components/**
+alwaysApply: false
+---
 
 # Component Development
 
@@ -293,12 +330,14 @@ Use our standard component template:
 @templates/component.template.js
 ```
 
-### Pattern 3: Environment-Specific Rules
+### Pattern 3: Apply Intelligently (Environment-Specific Rules)
+No globs: the agent reads the description and pulls the rule in when the task is about production.
 
 ```markdown
-Description: Production Code Standards
-Globs: **/src/**
-Type: Agent Requested
+---
+description: Production code standards — use when preparing code for deployment
+alwaysApply: false
+---
 
 # Production Requirements
 
@@ -314,13 +353,19 @@ When deploying to production:
 ### Pitfall 1: Overly Broad Rules
 ❌ **Bad:**
 ```markdown
-Globs: *
+---
+alwaysApply: true
+---
 Always use best practices.
 ```
 
 ✅ **Good:**
 ```markdown
-Globs: **/*.js
+---
+description: JavaScript syntax conventions
+globs: **/*.js
+alwaysApply: false
+---
 Use ES6+ features: const/let, arrow functions, template literals.
 Prefer object destructuring over property access.
 ```
@@ -333,8 +378,8 @@ Having both rules active:
 
 ✅ **Good:**
 Use specific globs to prevent overlap:
-- `frontend.mdc` → `Globs: **/client/**/*.js`
-- `backend.mdc` → `Globs: **/server/**/*.js`
+- `frontend.mdc` → `globs: **/client/**/*.js`
+- `backend.mdc` → `globs: **/server/**/*.js`
 
 ### Pitfall 3: Rules That Are Too Long
 ❌ **Bad:**
@@ -369,9 +414,11 @@ Split into focused rules under 500 lines each:
 ### Example: Complete Frontend Rule
 
 ```markdown
-Description: Modern React Development
-Globs: **/src/components/**/*.{js,jsx,ts,tsx}
-Type: Always
+---
+description: Modern React Development
+globs: src/components/**/*.js, src/components/**/*.jsx, src/components/**/*.ts, src/components/**/*.tsx
+alwaysApply: false
+---
 
 # React Component Standards
 
@@ -467,8 +514,8 @@ Cursor Rules transform AI-assisted development from unpredictable to precise. By
 Remember: Good rules are like good documentation—they make everyone's life easier, including your future self.
 
 ### Quick Start Checklist
-- [ ] Create `.cursor/rules` directory
-- [ ] Add `general.mdc` with basic JavaScript standards
+- [ ] Create `.cursor/rules` directory (or start with a root `AGENTS.md`)
+- [ ] Add `general.mdc` with basic JavaScript standards and `alwaysApply: true`
 - [ ] Create frontend/backend specific rules
 - [ ] Include concrete code examples
 - [ ] Test rules with actual development tasks
@@ -484,7 +531,7 @@ Continue your Cursor mastery with:
 
 ## Resources
 
-- [Cursor Documentation](https://docs.cursor.com)
+- [Cursor Rules Documentation](https://cursor.com/docs/context/rules)
 - [Awesome Cursor Rules](https://github.com/PatrickJS/awesome-cursorrules)
 - [JavaScript Style Guides](https://github.com/airbnb/javascript)
 - [React Best Practices](https://react.dev/learn/thinking-in-react)

@@ -54,7 +54,7 @@ This tutorial will guide you through creating your first web application using H
 ## Step 3: Development with AI Assistance
 
 1. **Using Cursor's AI Features**
-   - Press `Cmd/Ctrl + K` to open AI command
+   - Press `Cmd/Ctrl + I` to open the Agent
    - Describe what you want to build
    - Review and modify suggested code
 
@@ -102,5 +102,5 @@ This tutorial will guide you through creating your first web application using H
 
 ## Resources
 - [MDN Web Docs](https://developer.mozilla.org/)
-- [Cursor Documentation](https://docs.cursor.com/)
-- [Claude Documentation](https://docs.anthropic.com/claude/) 
+- [Cursor Documentation](https://cursor.com/docs)
+- [Claude Documentation](https://platform.claude.com/docs) 

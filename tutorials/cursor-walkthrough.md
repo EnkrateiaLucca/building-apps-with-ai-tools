@@ -1,15 +1,15 @@
 # Cursor Walkthrough: AI-Powered IDE
 
-This tutorial provides a comprehensive guide to using Cursor IDE, an AI-enhanced code editor that revolutionizes web development.
+This tutorial provides a comprehensive guide to using Cursor IDE, an AI-enhanced code editor for web development.
 
 ## Cursor Walkthrough Checklist
 
 - [x] Chat Interface
-  - Three modes available: Ask, Edit, and Agent
+  - Agent (Cmd/Ctrl+I) does the work; press Shift+Tab to switch to Plan mode
 - [x] Quick Agent Access
-  - Use Ctrl+I to directly enter agent mode
-- [x] Global Rules Configuration
-  - Set up Cursor global rules for AI behavior
+  - Use Cmd/Ctrl+I to open the Agent
+- [x] User Rules Configuration
+  - Set up User Rules for AI behavior across all projects
 - [x] Custom Rules
   - Create project rules files (.mdc)
 - [ ] Context Integration
@@ -18,8 +18,8 @@ This tutorial provides a comprehensive guide to using Cursor IDE, an AI-enhanced
   - Familiarize with the sidebar interface
 - [ ] Extensions Management
   - Access via View -> Extensions
-- [ ] Model Settings
-  - Configure AI model selection and automation settings
+- [ ] Model Selection
+  - Pick a model, or let Auto choose
 - [ ] Live Development
   - Use Live Server for interactive HTML/JS development
 
@@ -27,7 +27,7 @@ This tutorial provides a comprehensive guide to using Cursor IDE, an AI-enhanced
 
 ### Introduction to the Cursor IDE
 
-Cursor is a revolutionary code editor that combines the familiarity of Visual Studio Code with powerful AI capabilities. Built as a fork of VS Code, Cursor integrates Claude 3.5 Sonnet - one of the most advanced AI models for understanding and generating code - directly into your development workflow.
+Cursor is a code editor that combines the familiarity of Visual Studio Code with AI built into every step. Built as a fork of VS Code, it lets you choose among models from several providers, including Claude, or leave the choice to Auto.
 
 ### What Makes Cursor Special?
 
@@ -50,34 +50,35 @@ Cursor is designed to be intuitive for both beginners and experienced developers
 
 ### Chat Interface Modes
 
-#### 1. Ask Mode
-- Best for: Questions about code, explanations, and general guidance
-- Use when: You need to understand existing code or get suggestions
+#### 1. Agent
+- Best for: Building features, multi-file changes, and multi-step tasks
+- Use when: You want the AI to read your project, edit files and run commands
+- Quick access: Cmd/Ctrl+I
 
-#### 2. Edit Mode
-- Best for: Direct code modifications and refactoring
-- Use when: You want AI to make specific changes to your code
+#### 2. Plan Mode
+- Best for: Larger tasks you want to think through before any code is written
+- Use when: You want the agent to ask clarifying questions and draft a plan for you to approve
+- Quick access: press Shift+Tab in the chat input
+- Use "Save to workspace" to keep the plan as a file in your project
 
-#### 3. Agent Mode
-- Best for: Complex, multi-step tasks and autonomous coding
-- Use when: You need AI to handle entire features or workflows
-- Quick access: Ctrl+I
+#### Custom Modes
+- Any skill can be pinned in the chat as a custom mode
 
-### Global Rules Configuration
+### User Rules Configuration
 
 Set up consistent AI behavior across all projects:
 
-1. Access Settings -> Cursor Rules
+1. Open Customize → Rules (User Rules)
 2. Define coding standards and preferences
 3. Set language-specific conventions
 4. Configure security practices
 
-### Custom Rules (.cursorrules)
+### Project Rules (`.cursor/rules/*.mdc` or `AGENTS.md`)
 
-Create project-specific AI behavior:
+Create project-specific AI behavior with `.mdc` files in `.cursor/rules/` (with frontmatter), or with a plain-markdown `AGENTS.md` in the project root. See the [Cursor Rules Tutorial](cursor-rules-tutorial.md).
 
 ```markdown
-# Project-specific rules
+# AGENTS.md — project-specific rules
 - Use React functional components
 - Implement proper error handling
 - Follow TypeScript best practices
@@ -89,7 +90,7 @@ Create project-specific AI behavior:
 Use the @ symbol to:
 - Reference specific files: `@filename.js`
 - Include documentation: `@README.md`
-- Reference other rules: `@coding-standards.md`
+- Reference other rules: `@coding-standards.mdc`
 
 ### Sidebar Navigation
 
@@ -108,13 +109,10 @@ Access through View -> Extensions:
 - Add development tools
 - Customize themes and icons
 
-### Model Settings
+### Model Selection
 
-Configure AI behavior:
-- Select preferred models
-- Set automation levels
-- Configure response length
-- Adjust creativity settings
+- Pick a model from the model picker in the chat
+- Or choose Auto and let Cursor pick
 
 ### Live Development
 
@@ -137,7 +135,7 @@ For HTML/JS projects:
 
 ### 1. Project Setup
 - Create new project or open existing
-- Configure .cursorrules for consistency
+- Set up `AGENTS.md` or `.cursor/rules` for consistency
 - Set up development environment
 
 ### 2. AI-Assisted Coding
@@ -147,7 +145,8 @@ For HTML/JS projects:
 
 ### 3. Code Review and Refinement
 - Review AI-generated code
-- Test functionality thoroughly
+- Let the agent check its own work in Cursor's browser: open the page, read console errors, take a screenshot
+- Then click through it yourself and test functionality thoroughly
 - Refine based on requirements
 
 ### 4. Deployment Preparation
@@ -173,7 +172,7 @@ For HTML/JS projects:
 - Follow security best practices
 
 ### Collaboration
-- Share .cursorrules with team
+- Commit `AGENTS.md` / `.cursor/rules/` to git so the team shares them
 - Document AI-assisted decisions
 - Maintain version control
 
@@ -223,6 +222,6 @@ Continue your learning journey with:
 ## Resources
 
 - [Cursor Official Website](https://cursor.com)
-- [Cursor Documentation](https://docs.cursor.com)
+- [Cursor Documentation](https://cursor.com/docs)
 - [VS Code Extension Marketplace](https://marketplace.visualstudio.com/vscode)
 - [Community Examples](https://github.com/topics/cursor-ide)

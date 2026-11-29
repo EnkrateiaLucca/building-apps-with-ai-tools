@@ -34,7 +34,7 @@ request.onupgradeneeded = (event) => {
 
 ### 3. File System Access (Where Available)
 ```javascript
-// Modern browsers only
+// Chromium browsers only (Chrome, Edge) — not in Firefox or Safari
 async function saveFile(content) {
     try {
         const handle = await window.showSaveFilePicker();
@@ -47,13 +47,13 @@ async function saveFile(content) {
 }
 ```
 
-## Example: Quiz App with Local Storage
+## Example: Habit Tracker with Local Storage
 
-See our [Quiz Application](../apps/quiz-app/) for an example of:
-- Local data persistence
+See our [Habit Tracker](../apps/habit-tracker/) for an example of:
+- Local data persistence (`localStorage`)
 - Offline functionality
-- Progress saving
-- Score tracking
+- Progress saving (streaks)
+- Export to JSON / CSV
 
 ## Best Practices
 
