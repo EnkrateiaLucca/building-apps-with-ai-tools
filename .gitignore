@@ -1,6 +1,9 @@
 # OS
 .DS_Store
 
+# Node
+node_modules/
+
 # Python
 __pycache__/
 *.pyc
@@ -12,6 +15,7 @@ venv/
 # Environments
 .env
 .env.*
+!.env.example
 
 # Jupyter
 .ipynb_checkpoints/
@@ -24,3 +28,8 @@ venv/
 # IDE
 .idea/
 .vscode/
+
+# Course process artifacts (not student-facing content)
+Plans/
+research/
+walkthrough.md
