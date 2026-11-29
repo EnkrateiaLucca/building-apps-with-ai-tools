@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Building Home-Cooked Apps with AI Tools - Handout</title>
+    <style>
+        /* ========================================
+           MODULAR GRID/CARD LAYOUT TEMPLATE
+           Modern, box-based design with visual sections
+           Optimized for A4 printing (210mm × 297mm)
+           ======================================== */
+
+        /* Reset and Base Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* Page Setup for Print - Hide browser headers/footers */
+        @page {
+            size: A4;
+            margin: 18mm;
+            /* Remove browser-generated headers and footers (file path, date, page numbers) */
+            @top-left { content: none; }
+            @top-center { content: none; }
+            @top-right { content: none; }
+            @bottom-left { content: none; }
+            @bottom-center { content: none; }
+            @bottom-right { content: none; }
+        }
+
+        body {
+            font-family: 'Helvetica', 'Arial', sans-serif;
+            font-size: 10pt;
+            line-height: 1.5;
+            color: #000;
+            background: #fff;
+            max-width: 210mm;
+            margin: 0 auto;
+            padding: 18mm;
+        }
+
+        /* Header Section */
+        .page-header {
+            text-align: center;
+            padding-bottom: 12pt;
+            margin-bottom: 15pt;
+            border-bottom: 3px solid #000;
+        }
+
+        .page-header h1 {
+            font-size: 26pt;
+            font-weight: 700;
+            margin-bottom: 6pt;
+            text-transform: uppercase;
+            letter-spacing: 2pt;
+        }
+
+        .page-header .subtitle {
+            font-size: 12pt;
+            color: #333;
+            margin-bottom: 6pt;
+        }
+
+        .page-header .meta {
+            font-size: 9pt;
+            color: #666;
+        }
+
+        /* Section Headers */
+        .section-title {
+            font-size: 16pt;
+            font-weight: 700;
+            margin: 15pt 0 10pt 0;
+            padding: 6pt 10pt;
+            background: #000;
+            color: #fff;
+            text-transform: uppercase;
+            letter-spacing: 1pt;
+        }
+
+        /* Grid Layouts */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10pt;
+            margin-bottom: 12pt;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10pt;
+            margin-bottom: 12pt;
+        }
+
+        .grid-4 {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8pt;
+            margin-bottom: 12pt;
+        }
+
+        /* Card Components */
+        .card {
+            border: 2px solid #000;
+            padding: 10pt;
+            background: #fff;
+            break-inside: avoid;
+        }
+
+        .card-title {
+            font-size: 12pt;
+            font-weight: 700;
+            margin-bottom: 8pt;
+            padding-bottom: 6pt;
+            border-bottom: 1px solid #ccc;
+        }
+
+        .card-content {
+            font-size: 9.5pt;
+        }
+
+        /* Card Variants */
+        .card-light {
+            border: 2px solid #000;
+            background: #f9f9f9;
+            padding: 10pt;
+            break-inside: avoid;
+        }
+
+        .card-accent {
+            border: 3px solid #000;
+            background: #fff;
+            padding: 12pt;
+            break-inside: avoid;
+        }
+
+        /* Info Boxes */
+        .info-box {
+            border: 2px solid #666;
+            border-left: 5px solid #000;
+            padding: 10pt;
+            margin: 10pt 0;
+            background: #f5f5f5;
+            break-inside: avoid;
+        }
+
+        .info-box-title {
+            font-weight: 700;
+            font-size: 11pt;
+            margin-bottom: 6pt;
+        }
+
+        /* Icon Boxes (for visual elements) */
+        .icon-box {
+            text-align: center;
+            border: 2px solid #000;
+            padding: 15pt;
+            background: #fff;
+            break-inside: avoid;
+        }
+
+        .icon-placeholder {
+            width: 50pt;
+            height: 50pt;
+            background: #000;
+            margin: 0 auto 8pt auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-weight: 700;
+            font-size: 20pt;
+        }
+
+        .icon-label {
+            font-weight: 600;
+            font-size: 10pt;
+        }
+
+        /* Definition Cards */
+        .definition-card {
+            border: 2px solid #000;
+            padding: 8pt;
+            background: #fff;
+            break-inside: avoid;
+        }
+
+        .term {
+            font-weight: 700;
+            font-size: 11pt;
+            margin-bottom: 4pt;
+            color: #000;
+        }
+
+        .definition {
+            font-size: 9pt;
+            color: #333;
+        }
+
+        /* Code Blocks */
+        .code-card {
+            border: 2px solid #000;
+            background: #fff;
+            padding: 0;
+            break-inside: avoid;
+        }
+
+        .code-card-header {
+            background: #000;
+            color: #fff;
+            padding: 6pt 10pt;
+            font-weight: 700;
+            font-size: 10pt;
+        }
+
+        .code-card pre {
+            margin: 0;
+            padding: 10pt;
+            font-family: 'Courier New', 'Courier', monospace;
+            font-size: 8.5pt;
+            line-height: 1.4;
+            background: #f9f9f9;
+            overflow: hidden;
+            white-space: pre-wrap;
+            word-break: break-all;
+            overflow-wrap: break-word;
+        }
+
+        /* Tables in Cards */
+        .table-card {
+            border: 2px solid #000;
+            background: #fff;
+            padding: 0;
+            break-inside: avoid;
+        }
+
+        .table-card-header {
+            background: #000;
+            color: #fff;
+            padding: 6pt 10pt;
+            font-weight: 700;
+            font-size: 11pt;
+        }
+
+        .table-card table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 9pt;
+        }
+
+        .table-card th {
+            background: #f0f0f0;
+            color: #000;
+            font-weight: 700;
+            text-align: left;
+            padding: 6pt 8pt;
+            border-bottom: 2px solid #000;
+        }
+
+        .table-card td {
+            padding: 6pt 8pt;
+            border-bottom: 1px solid #ddd;
+        }
+
+        /* Lists in Cards */
+        .card ul, .card ol {
+            margin-left: 15pt;
+        }
+
+        .card li {
+            margin-bottom: 4pt;
+        }
+
+        /* Comparison Grid */
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10pt;
+            margin: 12pt 0;
+        }
+
+        .comparison-item {
+            border: 2px solid #000;
+            padding: 10pt;
+            background: #fff;
+        }
+
+        .comparison-header {
+            font-weight: 700;
+            font-size: 12pt;
+            margin-bottom: 8pt;
+            padding-bottom: 6pt;
+            border-bottom: 2px solid #000;
+            text-align: center;
+        }
+
+        /* Process Steps */
+        .step-container {
+            display: flex;
+            gap: 8pt;
+            margin: 12pt 0;
+            align-items: stretch;
+        }
+
+        .step {
+            flex: 1;
+            border: 2px solid #000;
+            padding: 10pt;
+            text-align: center;
+            position: relative;
+            background: #fff;
+        }
+
+        .step-number {
+            background: #000;
+            color: #fff;
+            width: 30pt;
+            height: 30pt;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 8pt auto;
+            font-weight: 700;
+            font-size: 14pt;
+        }
+
+        .step-title {
+            font-weight: 700;
+            font-size: 10pt;
+            margin-bottom: 6pt;
+        }
+
+        .step-content {
+            font-size: 9pt;
+        }
+
+        /* Image/Diagram Containers */
+        .visual-card {
+            border: 2px solid #000;
+            padding: 0;
+            background: #fff;
+            break-inside: avoid;
+        }
+
+        .visual-header {
+            background: #000;
+            color: #fff;
+            padding: 6pt 10pt;
+            font-weight: 700;
+            font-size: 11pt;
+        }
+
+        .visual-content {
+            padding: 10pt;
+            text-align: center;
+        }
+
+        .placeholder {
+            background: #f0f0f0;
+            border: 2px dashed #999;
+            min-height: 120px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #666;
+            font-size: 9pt;
+        }
+
+        .visual-caption {
+            padding: 8pt;
+            background: #f9f9f9;
+            font-size: 8.5pt;
+            color: #555;
+            text-align: center;
+            font-style: italic;
+        }
+
+        /* Key Points Box */
+        .key-points {
+            border: 3px solid #000;
+            background: #f9f9f9;
+            padding: 12pt;
+            margin: 12pt 0;
+            break-inside: avoid;
+        }
+
+        .key-points-title {
+            font-weight: 700;
+            font-size: 13pt;
+            margin-bottom: 10pt;
+            text-transform: uppercase;
+        }
+
+        .key-points ul {
+            margin-left: 15pt;
+        }
+
+        .key-points li {
+            margin-bottom: 6pt;
+            font-size: 10pt;
+        }
+
+        /* Footer */
+        footer {
+            margin-top: 20pt;
+            padding-top: 10pt;
+            border-top: 2px solid #000;
+            text-align: center;
+            font-size: 8pt;
+            color: #666;
+        }
+
+        /* Utility Classes */
+        .text-center {
+            text-align: center;
+        }
+
+        .mb-small {
+            margin-bottom: 8pt;
+        }
+
+        .mb-medium {
+            margin-bottom: 12pt;
+        }
+
+        .mb-large {
+            margin-bottom: 16pt;
+        }
+
+        /* Print Optimization */
+        @media print {
+            body {
+                margin: 0;
+                padding: 18mm;
+            }
+
+            .card, .card-light, .card-accent, .info-box,
+            .code-card, .table-card, .visual-card,
+            .comparison-item, .key-points {
+                break-inside: avoid;
+            }
+
+            .section-title {
+                break-after: avoid;
+            }
+
+            a {
+                text-decoration: none;
+                color: #000;
+            }
+        }
+
+        /* Handout additions */
+        code { font-family: 'Courier New', 'Courier', monospace; font-size: 8.8pt; }
+        .card p, .info-box p { margin-bottom: 4pt; }
+        .page-break { break-before: page; }
+        .step-container { break-inside: avoid; }
+        .step { padding: 7pt; }
+        .step-number { width: 22pt; height: 22pt; font-size: 11pt; margin-bottom: 5pt; }
+        .table-card td code, .card code { overflow-wrap: anywhere; }
+        .card-light ul, .card-light ol, .card-accent ul, .card-accent ol { margin-left: 15pt; }
+        .card-light li, .card-accent li { margin-bottom: 4pt; }
+        .code-card pre, .code-card pre code { font-size: 7.6pt; word-break: normal; overflow-wrap: break-word; }
+        @media print { body { padding: 0; } }
+    </style>
+</head>
+<body>
+    <div class="page-header">
+        <h1>Building Home-Cooked Apps with AI Tools</h1>
+        <div class="subtitle">Plan with Claude, build with Cursor: small apps that only have to work for you</div>
+        <div class="meta">O'Reilly live training | Lucas Soares | December 2026 | github.com/EnkrateiaLucca/building-apps-with-ai-tools</div>
+    </div>
+
+    <div class="section-title">1. The course in one page</div>
+    <div class="table-card mb-medium">
+        <div class="table-card-header">Five segments, a hands-on exercise in each</div>
+        <table>
+            <thead><tr><th>Segment</th><th>Time</th><th>What you build</th></tr></thead>
+            <tbody>
+                <tr><td>1. Introduction to the AI stack</td><td>30 min</td><td>Explore Claude and Cursor (<code>demos/1-claude-walkthrough/</code>, <code>demos/2-cursor-walkthrough/</code>)</td></tr>
+                <tr><td>2. Basic web technologies</td><td>30 min</td><td>A simple web page in Cursor (<code>demos/0-intro-html-js-css/</code>)</td></tr>
+                <tr><td>3. The iterative cycle of home-cooked apps</td><td>60 min</td><td>The same page without and with AI (<code>demos/3-simple-webpage/</code>)</td></tr>
+                <tr><td>4. Building simple local web apps</td><td>60 min</td><td>Quiz app + habit tracker (<code>demos/4-quiz-app/</code>, <code>apps/habit-tracker/</code>)</td></tr>
+                <tr><td>5. Enhancing applications with APIs</td><td>60 min</td><td>Weather app + air-quality map (<code>demos/5-api-integration/</code>, <code>apps/geo-spatial-app-air-quality/</code>)</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="grid-2">
+        <div class="card">
+            <div class="card-title">What this course is</div>
+            <div class="card-content">
+                <ul>
+                    <li>Using AI tools well to build for yourself</li>
+                    <li>Plain HTML, CSS and JavaScript</li>
+                    <li>Tools that fit your own workflow</li>
+                    <li>Understanding what the AI wrote</li>
+                </ul>
+            </div>
+        </div>
+        <div class="card-light">
+            <div class="card-title">What it is not</div>
+            <div class="card-content">
+                <ul>
+                    <li>Commercial apps or startups</li>
+                    <li>Deploying software for profit</li>
+                    <li>Complex architecture or frameworks</li>
+                </ul>
+                <p><em>"It is ruthlessly simple; we love it; no one else will ever use it."</em> (Robin Sloan)</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="info-box">
+        <div class="info-box-title">Our stack</div>
+        <p><strong>Language model</strong> (Claude, ChatGPT, Gemini) &rarr; <strong>AI editor</strong> (Cursor) &rarr; <strong>Frontend</strong> (HTML, CSS, JS) &rarr; <strong>Storage</strong> (<code>localStorage</code> in your browser) &rarr; <strong>Running it</strong> (Live Server). No build step, no backend, no framework until segment 5 needs one.</p>
+    </div>
+
+    <div class="section-title">2. The two tools</div>
+    <div class="grid-2">
+        <div class="card">
+            <div class="card-title">Claude: plan in conversation</div>
+            <div class="card-content">
+                <ul>
+                    <li><strong>Chat:</strong> brainstorm, plan, explain, review code</li>
+                    <li><strong>Artifacts:</strong> run the app right in the chat; save data between sessions (paid plans); call Claude with no API key (usage counts against each viewer's own plan)</li>
+                    <li><strong>Projects:</strong> keep specs and files as shared context</li>
+                    <li><strong>Voice and images:</strong> talk ideas through, paste screenshots</li>
+                    <li><strong>1M-token context</strong> on all current models (about 750,000 words)</li>
+                </ul>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-title">Cursor: build with an agent on your files</div>
+            <div class="card-content">
+                <ul>
+                    <li><strong>Agent</strong> (Cmd/Ctrl+I) edits several files for you and can check its own work in Cursor's browser</li>
+                    <li><strong>Plan mode</strong> (Shift+Tab): the agent asks questions and drafts a plan; "Save to workspace" keeps it as a file in the project</li>
+                    <li><strong>@ references</strong> point it at files and folders</li>
+                    <li><strong>Rules:</strong> <code>AGENTS.md</code> or <code>.cursor/rules/*.mdc</code>; your own User Rules live in Customize &rarr; Rules</li>
+                    <li><strong>Pick a model</strong>: Claude, others, or Auto</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="table-card mb-medium">
+        <div class="table-card-header">Current model lineups (November 2026)</div>
+        <table>
+            <thead><tr><th>Provider</th><th>Models</th><th>Notes</th></tr></thead>
+            <tbody>
+                <tr><td>Anthropic (Claude)</td><td>Fable 5.2, Opus 5.5, Sonnet 5.5, Haiku 5.5</td><td>All have a 1M-token context. The AI scheduler app calls <code>claude-haiku-5-5</code>, the cheapest current tier.</td></tr>
+                <tr><td>OpenAI (ChatGPT)</td><td>GPT-6.2 Astra (frontier), GPT-6.2 Sol (everyday)</td><td>On paid ChatGPT plans</td></tr>
+                <tr><td>Google (Gemini)</td><td>Gemini 4 Carbon, Neon, Hydrogen, Argon</td><td>1M-token context</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="grid-2">
+        <div class="card">
+            <div class="card-title">Context: the model re-reads everything</div>
+            <div class="card-content">
+                <ul>
+                    <li>No memory between turns: each turn it re-reads the whole conversation</li>
+                    <li>The window fills with the system prompt, your messages, its replies and, above all, files and tool output</li>
+                    <li><strong>Context rot:</strong> quality drops as input grows and a long, messy chat drifts from your intent</li>
+                    <li>Paste only the relevant parts; start a fresh chat for each new feature</li>
+                </ul>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-title">Prompting that works</div>
+            <div class="card-content">
+                <ul>
+                    <li><strong>Give it a role:</strong> "You're a patient web developer..."</li>
+                    <li><strong>Give it context:</strong> who it's for, what exists already</li>
+                    <li><strong>Be specific:</strong> inputs, outputs, what "done" looks like</li>
+                    <li><strong>One thing at a time:</strong> one feature per request</li>
+                    <li><strong>Meta-prompt:</strong> ask Claude to improve your prompt first</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="section-title">3. The cycle of a home-cooked app</div>
+    <div class="step-container">
+        <div class="step"><div class="step-number">1</div><div class="step-title">Problem</div><div class="step-content">A daily friction, narrowed to "a tool that does X for Y"</div></div>
+        <div class="step"><div class="step-number">2</div><div class="step-title">App flow</div><div class="step-content">Boxes and arrows; ask Claude for a Mermaid diagram</div></div>
+        <div class="step"><div class="step-number">3</div><div class="step-title">Spec</div><div class="step-content">Write it down: the bridge from idea to code</div></div>
+        <div class="step"><div class="step-number">4</div><div class="step-title">Build</div><div class="step-content">Small chunks; the agent checks, then you test</div></div>
+        <div class="step"><div class="step-number">5</div><div class="step-title">Use &amp; improve</div><div class="step-content">Use it daily, then back to step 1</div></div>
+    </div>
+
+    <div class="grid-2">
+        <div class="card">
+            <div class="card-title">What goes in a spec</div>
+            <div class="card-content">
+                <ul>
+                    <li><strong>What it does</strong> and who it's for, in one paragraph</li>
+                    <li><strong>Core features:</strong> must-haves only</li>
+                    <li><strong>Tech stack:</strong> HTML, CSS, vanilla JS, <code>localStorage</code></li>
+                    <li><strong>File structure:</strong> which file does what</li>
+                    <li><strong>Out of scope:</strong> what it should <em>not</em> do</li>
+                </ul>
+                <p>Draft it yourself and ask Claude what's missing, or let Claude interview you until it can write it. Then build from the spec in a fresh session.</p>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-title">Context files the agent reads</div>
+            <div class="card-content">
+                <ul>
+                    <li><code>AGENTS.md</code>: plain-markdown instructions at the project root; Cursor and other agents read it</li>
+                    <li><code>CLAUDE.md</code>: the same idea for Claude Code</li>
+                    <li><code>.cursor/rules/*.mdc</code>: Cursor rules with frontmatter, always on or for matching files</li>
+                    <li><code>progress_status.md</code>: where you stopped ("read the status and continue")</li>
+                </ul>
+                <p>Keep them short. Start simple and add a rule only when the agent repeats the same mistake.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="grid-2">
+        <div class="code-card">
+            <div class="code-card-header">A Cursor rule: .cursor/rules/conventions.mdc</div>
+            <pre><code>---
+description: Conventions for this app
+globs: "**/*.js"
+alwaysApply: false
+---
+- Plain JavaScript only: no frameworks,
+  no build step.
+- Store all data in localStorage as JSON.
+- Keep functions small, one-line comment
+  each.
+- Read PRD.md before adding a feature.
+- Update progress_status.md at the end of
+  each session.</code></pre>
+        </div>
+        <div class="card-accent">
+            <div class="card-title">The build loop</div>
+            <div class="card-content">
+                <ol>
+                    <li>Describe one feature</li>
+                    <li>The agent writes the code</li>
+                    <li><strong>The agent checks its own work:</strong> opens the page in the browser, reads console errors, fixes them, shows you a screenshot</li>
+                    <li><strong>You test:</strong> click through and decide; you are still responsible</li>
+                    <li>Refine, or move to the next feature</li>
+                </ol>
+                <p>Ask for evidence (a screenshot or the console output). Undo a bad change instead of patching it. Commit when it works.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="section-title">4. Web basics and local apps</div>
+    <div class="grid-2">
+        <div class="card">
+            <div class="card-title">Three languages, one pattern</div>
+            <div class="card-content">
+                <ul>
+                    <li><strong>HTML</strong> is the structure, <strong>CSS</strong> the look, <strong>JavaScript</strong> the behaviour</li>
+                    <li>Every app repeats one loop: <strong>find</strong> an element, <strong>listen</strong> for an event, <strong>update</strong> the page</li>
+                    <li><strong>One file</strong> (easy to share, ideal for Artifacts) or <strong>three files</strong> (<code>index.html</code>, <code>style.css</code>, <code>script.js</code>: easier for the agent to edit)</li>
+                </ul>
+            </div>
+        </div>
+        <div class="card-accent">
+            <div class="card-title">Run it from Live Server, not a double-click</div>
+            <div class="card-content">
+                <ul>
+                    <li><strong>Live Server</strong> in Cursor serves the app and reloads on every save</li>
+                    <li>On <code>file://</code>, loading local JSON fails and <code>localStorage</code> is unreliable</li>
+                    <li>Errors show up in the <strong>DevTools console</strong> (F12)</li>
+                    <li>Paste the error into the AI with the line it points to</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="grid-2">
+        <div class="code-card">
+            <div class="code-card-header">Save, load and export with localStorage</div>
+            <pre><code>// Save: turn the object into text
+const habits = [
+  { name: 'Read', days: ['2026-12-03'] }
+];
+localStorage.setItem('habits',
+  JSON.stringify(habits));
+
+// Load (or start empty)
+const saved = JSON.parse(
+  localStorage.getItem('habits')) || [];
+
+// Export a backup the user can keep
+const blob = new Blob(
+  [JSON.stringify(saved)],
+  { type: 'application/json' });
+const link = document.createElement('a');
+link.href = URL.createObjectURL(blob);
+link.download = 'habits-backup.json';
+link.click();</code></pre>
+        </div>
+        <div class="card">
+            <div class="card-title">What "local" means</div>
+            <div class="card-content">
+                <ul>
+                    <li>Runs in the browser, served locally by Live Server</li>
+                    <li>Data stays on your machine, in <code>localStorage</code></li>
+                    <li>No backend, no account, no login; works offline once open</li>
+                    <li><strong>Trade-off:</strong> data lives in one browser on one device, and clearing site data deletes it, so add an export button</li>
+                </ul>
+                <p><strong>Keep the thread between sessions:</strong> end each session by asking the agent to update <code>progress_status.md</code>; start the next in a fresh chat with "read the status and continue".</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="section-title">5. Apps that call APIs</div>
+    <div class="grid-2">
+        <div class="code-card">
+            <div class="code-card-header">fetch() in practice</div>
+            <pre><code>async function getWeather(city) {
+  try {
+    const q = encodeURIComponent(city);
+    const res =
+      await fetch(`/api/weather?city=${q}`);
+    if (!res.ok)
+      throw new Error(`Failed: ${res.status}`);
+    const data = await res.json();
+    // look at the shape first
+    console.log(data);
+    showWeather(data);
+  } catch (err) {
+    showMessage('Could not load the weather.');
+    console.error(err);
+  }
+}</code></pre>
+        </div>
+        <div class="card">
+            <div class="card-title">Never put keys in the browser</div>
+            <div class="card-content">
+                <p>A key in the HTML can be copied from DevTools by anyone, spends your quota and leaks when you share the file.</p>
+                <p><strong>Backend proxy:</strong> Browser (<code>/api/weather</code>, no key) &rarr; your Node + Express server (reads the key from <code>.env</code>) &rarr; the API (HTTPS request with the key).</p>
+                <p>Ask for it by name: "add a minimal Express backend proxy that keeps the API key in .env." Check <code>res.ok</code>, log the raw JSON first, and handle the bad cases: wrong city, no network, rate limit.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="info-box">
+        <div class="info-box-title">Running the Node apps (AI scheduler, air-quality map)</div>
+        <p>You need <strong>Node.js 22.21 or newer</strong>: the start scripts load <code>.env</code> with Node's built-in <code style="white-space: nowrap">node --env-file=.env</code>, and <code>fetch</code> is built in, so no <code>dotenv</code> or <code>node-fetch</code>. In the app folder: copy <code>.env.example</code> to <code>.env</code>, add your key, then run <code>npm install</code> and <code>npm start</code>. Never commit <code>.env</code>.</p>
+    </div>
+
+    <div class="section-title">6. Beyond Claude and Cursor</div>
+    <div class="grid-2">
+        <div class="definition-card"><div class="term">Claude Code</div><div class="definition">An agent in your terminal that reads and edits the whole project.</div></div>
+        <div class="definition-card"><div class="term">v0 &middot; bolt.new</div><div class="definition">Generate interfaces from a description. Fast front-end prototypes.</div></div>
+        <div class="definition-card"><div class="term">Lovable &middot; Replit Agent</div><div class="definition">Full-stack apps with a database and hosting, built by chatting.</div></div>
+        <div class="definition-card"><div class="term">Cloud agents</div><div class="definition">Agents that plan, run and test in the background while you do other things.</div></div>
+    </div>
+
+    <div class="key-points">
+        <div class="key-points-title">Key takeaways</div>
+        <ul>
+            <li><strong>Build for yourself:</strong> small, specific, ruthlessly simple</li>
+            <li><strong>Plan first, then build with an agent on your files</strong></li>
+            <li><strong>Problem &rarr; flow &rarr; spec &rarr; build &rarr; use</strong>, then repeat</li>
+            <li><strong>A good spec and short context files beat clever prompts</strong></li>
+            <li><strong>Let the agent check its work, then check it yourself</strong></li>
+            <li><strong>Local first:</strong> HTML, JS and <code>localStorage</code> go a long way</li>
+            <li><strong>APIs bring in outside data:</strong> keep the keys on a server</li>
+        </ul>
+    </div>
+
+    <div class="grid-2">
+        <div class="card-light">
+            <div class="card-title">In the course repo</div>
+            <div class="card-content">
+                <ul>
+                    <li><code>presentation/</code>: the slides (<code>presentation.html</code>)</li>
+                    <li><code>apps/</code>: finished example apps</li>
+                    <li><code>demos/</code>: live-session demos in order (index in <code>demos/README.md</code>)</li>
+                    <li><code>tutorials/</code>: first web app, local-first, Claude, Cursor, Cursor rules, secure API integration</li>
+                    <li><code>assets/</code>: diagrams used in the slides</li>
+                </ul>
+            </div>
+        </div>
+        <div class="card-light">
+            <div class="card-title">References</div>
+            <div class="card-content">
+                <ul>
+                    <li>Course repo: github.com/EnkrateiaLucca/building-apps-with-ai-tools</li>
+                    <li>Robin Sloan: robinsloan.com/notes/home-cooked-app</li>
+                    <li>Maggie Appleton: maggieappleton.com/home-cooked-software</li>
+                    <li>Claude docs: platform.claude.com/docs</li>
+                    <li>Cursor docs: cursor.com/docs (rules: cursor.com/docs/context/rules)</li>
+                    <li>MDN Web Docs: developer.mozilla.org</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="info-box">
+        <div class="info-box-title">Homework</div>
+        <p>Pick one small annoyance from your week and cook an app for it.</p>
+    </div>
+
+    <footer>
+        <p>&copy; 2026 Automata Learning Lab | Building Home-Cooked Apps with AI Tools | Lucas Soares</p>
+    </footer>
+</body>
+</html>
