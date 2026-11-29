@@ -10,12 +10,15 @@ This tutorial will guide you through building web applications that interact wit
   - [Security Best Practices](#security-best-practices)
     - [1. Never Expose API Keys in Frontend Code](#1-never-expose-api-keys-in-frontend-code)
     - [2. Use Environment Variables](#2-use-environment-variables)
+    - [Common Security Risks](#common-security-risks)
   - [Building the Frontend](#building-the-frontend)
   - [Creating a Secure Backend](#creating-a-secure-backend)
   - [Environment Variables](#environment-variables)
   - [API Integration](#api-integration)
     - [Frontend API Calls](#frontend-api-calls)
     - [Backend Proxy Endpoints](#backend-proxy-endpoints)
+  - [Real-World Example](#real-world-example)
+  - [Testing Your API Integration](#testing-your-api-integration)
   - [Deployment Considerations](#deployment-considerations)
   - [Conclusion](#conclusion)
   - [Additional Resources](#additional-resources)
@@ -46,8 +49,9 @@ npm init -y
 
 2. Install necessary dependencies:
 ```bash
-npm install express dotenv node-fetch
+npm install express
 ```
+You don't need `dotenv` or `node-fetch`: Node 22+ loads `.env` files itself and has a built-in global `fetch`.
 
 3. Create a `.gitignore` file:
 ```
@@ -77,11 +81,21 @@ API_KEY=your_api_key_here
 PORT=3000
 ```
 
-Load variables in server.js:
+Load the variables by starting the server with Node's built-in `.env` loader:
+```bash
+node --env-file=.env server.js
+```
+Then read them in server.js:
 ```javascript
-require('dotenv').config();
 const apiKey = process.env.API_KEY;
 ```
+(Or call `process.loadEnvFile();` at the top of server.js and start it with plain `node server.js`.)
+
+### Common Security Risks
+- Exposed API keys (in frontend code, or committed to git)
+- CORS issues (calling a third-party API straight from the browser)
+- No rate limiting (anyone can burn through your quota)
+- Data exposure (passing the whole upstream response to the browser)
 
 ## Building the Frontend
 
@@ -107,7 +121,7 @@ Your index.html should focus on UI and user interaction:
 </html>
 ```
 
-Frontend JavaScript (script.js):
+Frontend JavaScript (script.js). It writes API data with `textContent`, never `innerHTML`, so a malicious response can't inject HTML or scripts:
 ```javascript
 document.addEventListener('DOMContentLoaded', function() {
     const fetchButton = document.getElementById('fetchData');
@@ -115,7 +129,7 @@ document.addEventListener('DOMContentLoaded', function() {
     
     fetchButton.addEventListener('click', async function() {
         try {
-            resultDiv.innerHTML = 'Loading...';
+            resultDiv.textContent = 'Loading...';
             
             // Make request to your backend proxy endpoint
             const response = await fetch('/api/data');
@@ -125,10 +139,12 @@ document.addEventListener('DOMContentLoaded', function() {
             }
             
             const data = await response.json();
-            resultDiv.innerHTML = `<pre>${JSON.stringify(data, null, 2)}</pre>`;
+            const pre = document.createElement('pre');
+            pre.textContent = JSON.stringify(data, null, 2);
+            resultDiv.replaceChildren(pre);
             
         } catch (error) {
-            resultDiv.innerHTML = `Error: ${error.message}`;
+            resultDiv.textContent = `Error: ${error.message}`;
             console.error('Fetch error:', error);
         }
     });
@@ -140,9 +156,9 @@ document.addEventListener('DOMContentLoaded', function() {
 Create a server.js file to proxy API requests:
 
 ```javascript
+// Start with: node --env-file=.env server.js
+// fetch is built into Node, no import needed
 const express = require('express');
-const fetch = require('node-fetch');
-require('dotenv').config();
 
 const app = express();
 const port = process.env.PORT || 3000;
@@ -151,7 +167,6 @@ const port = process.env.PORT || 3000;
 app.use((req, res, next) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('X-Frame-Options', 'DENY');
-    res.setHeader('X-XSS-Protection', '1; mode=block');
     next();
 });
 
@@ -342,6 +357,26 @@ app.get('/api/user/:id', async (req, res) => {
 });
 ```
 
+## Real-World Example
+
+See the [Geo-Spatial Air Quality App](../apps/geo-spatial-app-air-quality/) for a complete example of:
+- API key management (`.env` + `.env.example`)
+- Backend proxy implementation
+- Error handling
+- Data transformation before it reaches the browser
+
+## Testing Your API Integration
+
+1. **Local Testing**
+   - Use environment variables
+   - Mock API responses
+   - Test error scenarios (missing key, upstream down, bad input)
+
+2. **Security Testing**
+   - Verify the API key never reaches the browser (check DevTools → Network and the page source)
+   - Check for data leaks in responses
+   - Test rate limiting
+
 ## Deployment Considerations
 
 ### 1. Environment Variables
@@ -374,7 +409,7 @@ app.use((req, res, next) => {
     // Prevent XSS attacks
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('X-Frame-Options', 'DENY');
-    res.setHeader('X-XSS-Protection', '1; mode=block');
+    // (X-XSS-Protection is deprecated; Content-Security-Policy below replaces it)
     
     // HTTPS enforcement
     res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
@@ -440,7 +475,7 @@ const rateLimit = require('express-rate-limit');
 
 const limiter = rateLimit({
     windowMs: 15 * 60 * 1000, // 15 minutes
-    max: 100, // limit each IP to 100 requests per windowMs
+    limit: 100, // limit each IP to 100 requests per windowMs
     message: 'Too many requests from this IP'
 });
 
@@ -464,8 +499,9 @@ Following these best practices will help you build secure and maintainable web a
 ## Additional Resources
 
 - [Express.js Documentation](https://expressjs.com/)
-- [Dotenv Documentation](https://github.com/motdotla/dotenv)
+- [Node.js `.env` files (`--env-file`)](https://nodejs.org/api/environment_variables.html)
 - [OWASP Top 10 Security Risks](https://owasp.org/www-project-top-ten/)
+- [OWASP API Security](https://owasp.org/www-project-api-security/)
 - [Node.js Security Checklist](https://nodejs.org/en/security/)
 - [MDN Web Security](https://developer.mozilla.org/en-US/docs/Web/Security)
 - [Express Security Best Practices](https://expressjs.com/en/advanced/best-practice-security.html)

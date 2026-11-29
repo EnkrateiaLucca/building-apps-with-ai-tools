@@ -5,7 +5,7 @@ This tutorial covers the essential features of Claude for building web applicati
 ## Claude Features Overview
 
 1. **Chat Interface** - Interactive conversation for problem-solving and code generation
-2. **200k Tokens Context** - Massive context window for large codebases ([claude tokenizer](https://claude-tokenizer.vercel.app/))
+2. **1M Tokens Context** - Massive context window (current Claude models) for large codebases ([claude tokenizer](https://claude-tokenizer.vercel.app/))
 3. **File Upload Support** - Upload .txt, .pdf, .md, images, from GitHub, Drive, etc.
 4. **Claude Artifacts** - Real-time app rendering and interactive development
 5. **Claude Projects** - Complex project management with multiple files and requirements
@@ -25,7 +25,7 @@ Claude's chat interface is your primary tool for:
 
 ### 2. Context Management
 
-With 200k tokens of context, Claude can:
+With 1M tokens of context on current models, Claude can:
 - Process entire codebases
 - Maintain conversation history
 - Reference multiple files simultaneously
@@ -141,6 +141,6 @@ After mastering Claude basics, explore:
 
 ## Resources
 
-- [Claude Official Documentation](https://docs.anthropic.com/claude/)
+- [Claude Official Documentation](https://platform.claude.com/docs)
 - [Claude Tokenizer Tool](https://claude-tokenizer.vercel.app/)
 - [Prompt Engineering Guide](https://www.promptingguide.ai/)

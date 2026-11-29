@@ -64,7 +64,7 @@ Frontend → CORS Proxy → Weather API
 ```javascript
 // BAD - API key exposed in frontend
 const API_KEY = 'your-api-key-here';
-const response = await fetch(`https://api.weather.com/data?key=${API_KEY}&city=${city}`);
+const response = await fetch(`https://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${lon}&appid=${API_KEY}`);
 ```
 
 #### Do This Instead (Proxy):
@@ -105,8 +105,19 @@ app.post('/api/weather', async (req, res) => {
     const API_KEY = process.env.WEATHER_API_KEY; // Stored securely
     
     try {
+        // 1. Turn the city name into coordinates (OpenWeather Geocoding API)
+        const geoResponse = await fetch(
+            `https://api.openweathermap.org/geo/1.0/direct?q=${encodeURIComponent(city)}&limit=1&appid=${API_KEY}`
+        );
+        const places = await geoResponse.json();
+        if (!places.length) {
+            return res.status(404).json({ error: 'City not found' });
+        }
+        const { lat, lon } = places[0];
+
+        // 2. Get the current weather for those coordinates
         const response = await fetch(
-            `https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${API_KEY}&units=metric`
+            `https://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${lon}&appid=${API_KEY}&units=metric`
         );
         const data = await response.json();
         
@@ -146,12 +157,14 @@ app.post('/api/weather', async (req, res) => {
 
 ### 7. Development Setup
 
-#### For Learning (Using Public CORS Proxy):
-```javascript
-// Development only - not for production
-const PROXY_URL = 'https://cors-anywhere.herokuapp.com/';
-const API_URL = 'https://api.openweathermap.org/data/2.5/weather';
-const response = await fetch(`${PROXY_URL}${API_URL}?q=${city}&appid=DEMO_KEY`);
+#### For Learning (Local Backend Proxy):
+Run the small Express server from section 3 on your own machine. It keeps the key in a `.env` file and avoids CORS problems, because the browser only talks to your own server. Public CORS proxies are not an option: the well-known `cors-anywhere` demo stopped working as an open proxy in 2021. The full walkthrough is in [tutorials/secure-api-integration.md](../../tutorials/secure-api-integration.md).
+```bash
+# .env (never commit this)
+WEATHER_API_KEY=your_openweather_key
+
+npm install express
+node --env-file=.env server.js
 ```
 
 #### For Production:

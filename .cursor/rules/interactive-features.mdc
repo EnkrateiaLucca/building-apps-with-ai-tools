@@ -30,10 +30,8 @@ This project encourages creating engaging, interactive web applications with smo
 ## Implementation Examples
 
 ### Landing Page Features
-Reference [apps/simple-webpage/index.html](mdc:apps/simple-webpage/index.html) for:
+Reference [apps/welcome-page/index.html](mdc:apps/welcome-page/index.html) for:
 - Animated typing effect for headings
-- Background color animations
-- Interactive tip buttons
 - Parallax mouse movement effects
 - Smooth fade-in animations
 

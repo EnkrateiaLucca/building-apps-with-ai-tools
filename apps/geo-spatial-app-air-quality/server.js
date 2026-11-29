@@ -1,7 +1,7 @@
 const express = require('express');
 const path = require('path');
-const fetch = require('node-fetch');
-require('dotenv').config();
+// API keys come from .env, loaded by `node --env-file=.env` (see package.json).
+// fetch is built into Node, so no extra package is needed.
 
 const app = express();
 const port = process.env.PORT || 3001;
@@ -33,7 +33,7 @@ app.get('/api/air-quality', async (req, res) => {
     try {
         const { lat, lon } = req.query;
         const response = await fetch(
-            `http://api.airvisual.com/v2/nearest_city?lat=${lat}&lon=${lon}&key=${process.env.IQAIR_API_KEY}`
+            `https://api.airvisual.com/v2/nearest_city?lat=${lat}&lon=${lon}&key=${process.env.IQAIR_API_KEY}`
         );
         const data = await response.json();
         res.json(data);

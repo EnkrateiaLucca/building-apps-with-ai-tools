@@ -1,8 +1,8 @@
 # Migrating from .cursorrules to Modern Project Rules
 
 ## Why Migrate?
-- `.cursorrules` files are legacy and will be deprecated
-- Modern Project Rules offer more flexibility and organization
+- `.cursorrules` is the legacy format: Cursor's current rules documentation no longer mentions it
+- Project Rules (`.cursor/rules/*.mdc`) and `AGENTS.md` offer more flexibility and organization
 - Better team collaboration with clearer structure
 - More granular control over AI assistance
 
@@ -16,10 +16,18 @@ Review your existing `.cursorrules` file and categorize the rules:
 - Architecture decisions
 
 ### Step 2: Create the New Structure
+Pick one of two current options:
+
+**Option A — Project Rules** (one `.mdc` file per topic, each with frontmatter):
 ```bash
-mkdir -p .cursor
-touch .cursor/rules
+mkdir -p .cursor/rules
+touch .cursor/rules/project.mdc
 ```
+You can also create a rule from Cursor: **Customize → Rules → New**.
+
+**Option B — `AGENTS.md`** (plain markdown, no frontmatter): put an `AGENTS.md` file in the project root. Use this when you just want a list of instructions. See [`AGENTS.md`](AGENTS.md) in this folder for an example.
+
+Note: a plain `.md` file inside `.cursor/rules/` is ignored. Rules there must be `.mdc` files with frontmatter.
 
 ### Step 3: Convert Your Rules
 
@@ -38,37 +46,58 @@ security:
   - Never expose API keys
 ```
 
-#### New Format (.cursor/rules):
+#### New Format (.cursor/rules/*.mdc):
+
+`.cursor/rules/project.mdc` — applies to every request:
 ```markdown
-[Always]
+---
+description: Educational web development project guidelines
+alwaysApply: true
+---
+
 You are working on an educational web development project.
 Apply these guidelines to all code generation.
 
-[Code Style]
+## Code Style
 - Use 2-space indentation consistently
 - Prefer single quotes for strings
 - Use const/let, never var
 - Add descriptive comments for learning
 
-[Architecture]
+## Architecture
 - Implement modular component structure
 - Separate concerns (HTML, CSS, JS)
 - Always include error handling
 - Use progressive enhancement
 
-[Security]
+## Security
 - Never expose API keys in frontend code
 - Validate all user inputs
 - Use HTTPS for external requests
 - Implement proper CORS handling
+```
 
-[Auto Attached]
-When working on JavaScript files:
+`.cursor/rules/javascript.mdc` — attached only when JavaScript files are in play:
+```markdown
+---
+description: JavaScript conventions
+globs: **/*.js
+alwaysApply: false
+---
+
 - Use modern ES6+ syntax
 - Include error boundaries
 - Add JSDoc comments
+```
 
-When working on CSS files:
+`.cursor/rules/css.mdc` — attached only for CSS files:
+```markdown
+---
+description: CSS conventions
+globs: **/*.css
+alwaysApply: false
+---
+
 - Use CSS custom properties
 - Implement mobile-first design
 ```
@@ -83,36 +112,54 @@ When working on CSS files:
 Once satisfied with the new setup:
 ```bash
 git rm .cursorrules
-git add .cursor/rules
+git add .cursor/rules   # or: git add AGENTS.md
 git commit -m "Migrate to modern Cursor Project Rules"
 ```
 
 ## Advanced Features
 
 ### Multiple Rule Files
-You can now organize rules by category:
+Organize rules by topic, one `.mdc` file each:
 ```
 .cursor/
-├── rules           # Main rules file
-├── security.rules  # Security-specific rules
-├── style.rules     # Code style guidelines
-└── testing.rules   # Testing requirements
+└── rules/
+    ├── project.mdc    # Always applied
+    ├── security.mdc   # Security-specific rules
+    ├── style.mdc      # Code style guidelines
+    └── testing.mdc    # Testing requirements
 ```
+See [`modern-project-rules-example/.cursor/rules/`](modern-project-rules-example/.cursor/rules/) in this folder for two working rules.
 
 ### Rule Types
+The frontmatter decides when a rule is used. Cursor shows four types:
 
-#### [Always]
+| Type | Frontmatter |
+|---|---|
+| **Always Apply** | `alwaysApply: true` |
+| **Apply Intelligently** (the agent decides from the description) | `description: ...`, `alwaysApply: false`, no `globs` |
+| **Apply to Specific Files** | `globs: ...` (several patterns as one comma-separated value) |
+| **Apply Manually** (only when you @-mention it) | no `description`, no `globs`, `alwaysApply: false` |
+
+#### Always Apply
 Rules that apply to every interaction:
-```
-[Always]
+```markdown
+---
+description: Core project principles
+alwaysApply: true
+---
+
 Focus on educational value and code clarity.
 Prefer simplicity over premature optimization.
 ```
 
-#### [Auto Attached]
-Context-specific rules:
-```
-[Auto Attached]
+#### Apply Intelligently
+Context-specific rules the agent pulls in when the description matches the task:
+```markdown
+---
+description: Rules for API integrations and handling API keys
+alwaysApply: false
+---
+
 When working on API integrations:
 - Never expose API keys
 - Use environment variables
@@ -121,28 +168,29 @@ When working on API integrations:
 
 ## Best Practices
 
-1. **Keep Rules Concise**: Each rule should be actionable
-2. **Use Clear Categories**: Group related rules together
-3. **Include Examples**: Show good and bad patterns
-4. **Update Regularly**: Evolve rules with your project
-5. **Document Why**: Explain the reasoning behind rules
+1. **Start Simple**: Add a rule only when the agent keeps making the same mistake
+2. **Keep Rules Concise**: Each rule should be actionable
+3. **Use Clear Categories**: One topic per `.mdc` file
+4. **Reference, Don't Copy**: Point to example files instead of pasting their contents
+5. **Update Regularly**: Evolve rules with your project
+6. **Document Why**: Explain the reasoning behind rules
 
 ## Rollback Plan
 If you need to revert:
-1. The old `.cursorrules` format still works
-2. Keep a backup of your original file
-3. Both formats can coexist during transition
+1. Keep a backup of your original `.cursorrules` file
+2. Restore it with `git revert` on the migration commit
+3. Don't rely on `.cursorrules` long-term: it is legacy and absent from Cursor's current docs
 
 ## Common Migration Issues
 
 ### Issue: Rules Not Being Applied
-**Solution**: Ensure `.cursor/rules` is in the project root and properly formatted
+**Solution**: Make sure each rule is a `.mdc` file inside `.cursor/rules/` (in the project root) and starts with a `---` frontmatter block. Plain `.md` files there are ignored; use a root `AGENTS.md` for plain markdown.
 
 ### Issue: Too Many Rules
 **Solution**: Split into multiple files by category
 
 ### Issue: Conflicting Rules
-**Solution**: Use specific [Auto Attached] sections to handle different contexts
+**Solution**: Move context-specific rules into their own `.mdc` files with `globs` (Apply to Specific Files) or a clear `description` (Apply Intelligently)
 
 ## Example: Complete Migration
 
@@ -155,29 +203,50 @@ If you need to revert:
 - Descriptive variable names
 ```
 
-### After (.cursor/rules):
+### After (.cursor/rules/quiz-app.mdc):
 ```markdown
-[Always]
+---
+description: Educational quiz application in vanilla JavaScript
+alwaysApply: true
+---
+
 You are helping build an educational quiz application.
 This is a learning project using vanilla JavaScript.
 
-[Technical Requirements]
+## Technical Requirements
 - Use only HTML, CSS, and vanilla JavaScript
 - No external dependencies or frameworks
 - Implement local storage for data persistence
 - Ensure mobile-first responsive design
 
-[Code Quality]
+## Code Quality
 - Use descriptive variable and function names
 - Add comments explaining complex logic
 - Follow consistent indentation (2 spaces)
 - Implement proper error handling
+```
 
-[Auto Attached]
+### After (.cursor/rules/quiz-questions.mdc):
+```markdown
+---
+description: Rules for creating and validating quiz questions
+alwaysApply: false
+---
+
 When creating quiz questions:
 - Validate all user inputs
 - Provide clear feedback
 - Include accessibility features
+```
+
+### Or, the same thing as a root AGENTS.md:
+```markdown
+# Quiz App Rules
+- Use only HTML, CSS, and vanilla JavaScript (no frameworks)
+- Mobile-first responsive design
+- Save data locally with localStorage
+- Descriptive variable names, 2-space indentation
+- When creating quiz questions: validate inputs, give clear feedback, include accessibility features
 ```
 
 ## Next Steps

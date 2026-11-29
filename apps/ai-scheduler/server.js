@@ -5,12 +5,15 @@ const helmet = require('helmet');
 const rateLimit = require('express-rate-limit');
 const path = require('path');
 const fs = require('fs').promises;
+const fsSync = require('fs');
 const Anthropic = require('@anthropic-ai/sdk');
+const { jsonSchemaOutputFormat } = require('@anthropic-ai/sdk/helpers/json-schema');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-// Initialize Anthropic client using system environment variable
+// Initialize Anthropic client. ANTHROPIC_API_KEY comes from .env,
+// loaded by `node --env-file=.env` (see the npm scripts in package.json).
 const anthropic = new Anthropic({
   apiKey: process.env.ANTHROPIC_API_KEY,
 });
@@ -32,7 +35,7 @@ app.use(cors());
 // Rate limiting
 const limiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
-  max: 100, // limit each IP to 100 requests per windowMs
+  limit: 100, // limit each IP to 100 requests per windowMs
   message: 'Too many requests from this IP, please try again later.',
 });
 app.use(limiter);
@@ -40,7 +43,7 @@ app.use(limiter);
 // Stricter rate limiting for AI endpoints
 const aiLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
-  max: 10, // limit each IP to 10 AI requests per windowMs
+  limit: 10, // limit each IP to 10 AI requests per windowMs
   message: 'Too many AI requests, please try again later.',
 });
 
@@ -52,9 +55,13 @@ app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 app.use(express.static(path.join(__dirname, 'public')));
 
 // Configure multer for file uploads
+// multer does not create the folder when `destination` is a function, so create it at startup
+const UPLOAD_DIR = path.join(__dirname, 'uploads');
+fsSync.mkdirSync(UPLOAD_DIR, { recursive: true });
+
 const storage = multer.diskStorage({
   destination: (req, file, cb) => {
-    cb(null, 'uploads/');
+    cb(null, UPLOAD_DIR);
   },
   filename: (req, file, cb) => {
     cb(null, Date.now() + '-' + file.originalname);
@@ -83,6 +90,34 @@ const upload = multer({
     }
   }
 });
+
+// JSON Schema for the events Claude returns (Structured Outputs)
+const EVENTS_SCHEMA = {
+  type: 'object',
+  properties: {
+    events: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: {
+          title: { type: 'string' },
+          date: { type: 'string', description: 'YYYY-MM-DD' },
+          startTime: { type: 'string', description: 'HH:MM, 24-hour' },
+          endTime: { type: 'string', description: 'HH:MM, 24-hour' },
+          category: {
+            type: 'string',
+            enum: ['meeting', 'appointment', 'personal', 'work', 'class', 'other']
+          },
+          description: { type: 'string', description: 'Brief description if available' }
+        },
+        required: ['title', 'date', 'startTime', 'endTime', 'category', 'description'],
+        additionalProperties: false
+      }
+    }
+  },
+  required: ['events'],
+  additionalProperties: false
+};
 
 // Health check endpoint
 app.get('/api/health', (req, res) => {
@@ -118,64 +153,41 @@ app.post('/api/extract-events', aiLimiter, upload.array('files', 10), async (req
     }
 
     // Create prompt for Claude
-    const prompt = `Please analyze the following content and extract calendar events. Look for patterns like meetings, appointments, classes, deadlines, etc. Return a JSON array of events with this exact format:
-
-[
-  {
-    "title": "Event title",
-    "date": "YYYY-MM-DD",
-    "startTime": "HH:MM",
-    "endTime": "HH:MM",
-    "category": "meeting|appointment|personal|work|class|other",
-    "description": "Brief description if available"
-  }
-]
+    const prompt = `Please analyze the following content and extract calendar events. Look for patterns like meetings, appointments, classes, deadlines, etc.
 
 Content to analyze:
 ${allContent}
 
 IMPORTANT: 
-- Return ONLY valid JSON, no other text
-- Use 24-hour format for times
+- Dates are YYYY-MM-DD; times are HH:MM in 24-hour format
 - If time is not specified, estimate reasonable times
 - If end time is not specified, add 1 hour to start time
 - Today's date is ${new Date().toISOString().split('T')[0]}
 - Convert relative dates like "tomorrow", "next week" to actual dates
 - Be conservative - only extract clear, actionable events`;
 
-    // Call Claude API
-    const message = await anthropic.messages.create({
-      model: 'claude-3-haiku-20240307',
-      max_tokens: 4000,
+    // Call Claude API with Structured Outputs: the response is guaranteed
+    // to match EVENTS_SCHEMA, so there is no JSON cleanup to do.
+    const message = await anthropic.messages.parse({
+      model: 'claude-haiku-5-5',
+      max_tokens: 16000,
       messages: [
         {
           role: 'user',
           content: prompt
         }
-      ]
+      ],
+      output_config: {
+        format: jsonSchemaOutputFormat(EVENTS_SCHEMA)
+      }
     });
 
-    let responseText = message.content[0].text;
-
-    // Clean the response
-    responseText = responseText.trim();
-    
-    // Remove markdown code blocks if present
-    if (responseText.startsWith('```json')) {
-      responseText = responseText.replace(/^```json\s*/, '').replace(/\s*```$/, '');
-    } else if (responseText.startsWith('```')) {
-      responseText = responseText.replace(/^```\s*/, '').replace(/\s*```$/, '');
-    }
-    
-    responseText = responseText.trim();
-
     try {
-      const events = JSON.parse(responseText);
-      
-      // Validate the events array
-      if (!Array.isArray(events)) {
-        throw new Error('Response is not an array');
+      // parsed_output is null if Claude stopped early (e.g. refusal or max_tokens)
+      if (!message.parsed_output) {
+        throw new Error(`No structured output (stop_reason: ${message.stop_reason})`);
       }
+      const events = message.parsed_output.events;
 
       // Validate each event has required fields
       const validatedEvents = events.filter(event => {
@@ -189,8 +201,7 @@ IMPORTANT:
       });
 
     } catch (parseError) {
-      console.error('JSON Parse Error:', parseError);
-      console.error('Raw response:', responseText);
+      console.error('Structured output error:', parseError);
       res.status(500).json({ 
         error: 'Failed to parse AI response. Please try again.',
         details: 'The AI response was not in the expected JSON format.'
