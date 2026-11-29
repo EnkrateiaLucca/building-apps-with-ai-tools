@@ -4,6 +4,9 @@ This directory contains all demos organized to align with the presentation flow.
 
 ## Demo Sequence
 
+### 0. Intro to HTML, JS and CSS (`0-intro-html-js-css/`)
+- A to-do app split into HTML, CSS and JS (`todo.html`, `style.css`, `script.js`) and a single-file page of common patterns (`common_patterns.html`)
+
 ### 1. Claude Walkthrough (`1-claude-walkthrough/`)
 - Basic Claude interaction examples
 - Multi-modal capabilities demo
@@ -13,7 +16,7 @@ This directory contains all demos organized to align with the presentation flow.
 
 ### 2. Cursor Walkthrough (`2-cursor-walkthrough/`)
 - Setting up Cursor IDE
-- Understanding .cursorrules (legacy and modern)
+- Rules: `AGENTS.md` and `.cursor/rules`
 - Using @ references for context
 - Spec document examples
 - Agentic mode demonstration
@@ -38,6 +41,18 @@ This directory contains all demos organized to align with the presentation flow.
 - Frontend/backend separation
 - Error handling patterns
 - User-friendly interfaces
+
+### 6. Budget Tracker App (`6-budget-tracker-app/`)
+- A single-file budget tracker built from its spec (`budget-tracker-prd.md`)
+
+### 7. Shopping List App (`7-shopping-list-app/`)
+- A shopping list with categories and import/export, built from its spec (`shopping-list-prd.md`)
+
+### 8. Budget Tracker with File Import (`8-budget-tracker-import/`)
+- Imports budget data and receipts from CSV/JSON files and charts them (sample data included)
+
+### 9. Organize a Folder into Excel (`9-organize-folder-to-excel/`)
+- Reads a folder of PDF, Word and text files in the browser and exports their contents to an Excel sheet
 
 ## How to Use These Demos
 

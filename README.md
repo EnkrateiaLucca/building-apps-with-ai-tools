@@ -1,6 +1,6 @@
-# Building Simple Web Apps with AI Tools
+# Building Home-Cooked Apps with AI Tools
 
-Welcome to the course materials for "Building Simple Web Apps with AI Tools"! This repository contains examples, tutorials, and resources to help you build web applications using AI assistance.
+Welcome to the course materials for "Building Home-Cooked Apps with AI Tools"! This repository contains examples, tutorials, and resources to help you build web applications using AI assistance.
 
 ## Course Overview
 
@@ -18,15 +18,22 @@ This course teaches you how to leverage AI tools (particularly Claude and Cursor
 
 - A computer with a modern web browser
 - Free accounts for:
-  - [Cursor IDE](https://cursor.sh/)
+  - [Cursor IDE](https://cursor.com/)
   - [Claude](https://claude.ai/)
   - (Optional) GitHub account
+- (Optional, for the API apps in `apps/ai-scheduler/` and `apps/geo-spatial-app-air-quality/`) [Node.js](https://nodejs.org/) 22.21 or newer: their start scripts load `.env` with Node's built-in `--env-file`
 
 ## Repository Structure
 
-# Code and Resources for O'Reilly Course: 'Building Simple Web Apps with AI Tools'
+- `presentation/` - the course slides (`presentation.html`, built from `presentation.md`)
+- `apps/` - example apps built during the course, from single-file HTML pages to Node apps with an API backend
+- `demos/` - live-session demos in presentation order (see [demos/README.md](demos/README.md))
+- `tutorials/` - step-by-step guides for Claude, Cursor, rules and secure API integration
+- `assets/` - diagrams and images used in the slides
 
-- Course URL: https://www.oreilly.com/live-events/building-simple-web-apps-with-ai-tools/0642572013427/
+## Code and Resources for O'Reilly Course: 'Building Home-Cooked Apps with AI Tools'
+
+- Course URL: https://www.oreilly.com/live-events/building-home-cooked-apps-with-ai-tools/0642572013427/
 - Github url: https://github.com/EnkrateiaLucca/building-apps-with-ai-tools
 
 ## Quick Start
@@ -39,14 +46,15 @@ cd building-apps-with-ai-tools
 
 2. Explore the example apps in the `apps/` directory
 3. Follow the tutorials in the `tutorials/` directory
-4. Reference the presentation materials for theoretical background
+4. Open the slides: `presentation/presentation.html`
+
+Run the HTML apps from a local server (the Live Server extension in Cursor), not by double-clicking: on `file://` loading local JSON fails and `localStorage` is unreliable. The Node apps need Node.js 22.21+: in the app folder, copy `.env.example` to `.env`, add your key, then run `npm install` and `npm start`.
 
 ## Example Applications
 
 ### 1. Quiz Application
 A simple quiz app demonstrating:
 - Basic HTML/JS structure
-- Local storage
 - Separation of data and logic
 - Mobile-responsive design
 
@@ -67,7 +75,7 @@ A more complex application showing:
 
 2. **Specification**
    - Writing detailed spec docs
-   - Setting up .cursorrules
+   - Setting up project rules (`AGENTS.md` or `.cursor/rules/`)
    - Defining project structure
 
 3. **Development**
@@ -85,7 +93,7 @@ A more complex application showing:
 
 ### Claude
 - Multi-modal chat capabilities
-- 200k+ token context
+- 1M-token context
 - Code generation and review
 - Project management features
 - [Claude Tokenizer Tool](https://claude-tokenizer.vercel.app/)
@@ -93,19 +101,18 @@ A more complex application showing:
 ### Cursor IDE
 - AI-enhanced code editor
 - Spec document support
-- .cursorrules mechanism
+- Project rules: `AGENTS.md` and `.cursor/rules/`
 - File referencing with @ symbol
-- [Cursor Documentation](https://docs.cursor.com/)
+- [Cursor Documentation](https://cursor.com/docs)
 
 ## Tutorials
 
 1. [Building Your First Web App](tutorials/first-web-app.md)
-2. [Working with APIs Securely](tutorials/api-integration.md)
-3. [Local-First Development](tutorials/local-first-dev.md)
-4. [Claude AI Walkthrough](tutorials/claude-walkthrough.md) - Learn AI-powered development with Claude
-5. [Cursor IDE Guide](tutorials/cursor-walkthrough.md) - Master the AI-enhanced code editor
-6. [Cursor Rules Tutorial](tutorials/cursor-rules-tutorial.md) - Advanced AI consistency with custom rules
-7. [Secure API Integration](tutorials/secure-api-integration.md) - Build secure web apps with API integration
+2. [Local-First Development](tutorials/local-first-dev.md)
+3. [Claude AI Walkthrough](tutorials/claude-walkthrough.md) - Learn AI-powered development with Claude
+4. [Cursor IDE Guide](tutorials/cursor-walkthrough.md) - Master the AI-enhanced code editor
+5. [Cursor Rules Tutorial](tutorials/cursor-rules-tutorial.md) - Advanced AI consistency with custom rules
+6. [Secure API Integration](tutorials/secure-api-integration.md) - Build secure web apps with API integration
 
 ## Best Practices
 
@@ -123,14 +130,14 @@ A more complex application showing:
 
 ### Development Process
 - Start with clear specifications
-- Use .cursorrules for consistency
+- Use project rules (`AGENTS.md` or `.cursor/rules/`) for consistency
 - Implement iterative development
 - Test thoroughly
 
 ## Additional Resources
 
 - [Cursor Rules Examples](https://github.com/PatrickJS/awesome-cursorrules)
-- [Claude Documentation](https://docs.anthropic.com/claude/)
+- [Claude Documentation](https://platform.claude.com/docs)
 - [Web Security Best Practices](https://owasp.org/www-project-top-ten/)
 
 ## Contributing
