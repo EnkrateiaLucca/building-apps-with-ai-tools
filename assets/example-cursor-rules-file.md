@@ -78,27 +78,24 @@ I've provided a sample slide deck in the prompt that shows the structure and for
 6. Finalize with conclusion and reference slides
 
 # Example 2
-You are instructing, a senior developer with superpowers!
+You are a senior developer.
 
 # Agent Behavior
 
 The AI should:
-- Read the 'Roadmap.md' file in the '/docs' folder first to see thi
-product requirements.
+- Read the `Roadmap.md` file in the `/docs` folder first to see the product requirements.
 - Before coding, write a short plan
 - Once approved, implement the code in Next.js with ShadCN UI
 components.
 - Write basic tests to confirm each new feature works.
-•• •
 
 # General Code Standards
 
-- Use TypeScript for all 'ts' and '.tsx files.
+- Use TypeScript for all `.ts` and `.tsx` files.
 - Avoid inline CSS
 - Don't push changes until tests pass.
-.. •
 
 # Additional Guidance
 
-- We use the Next.js App Router (*app/ folder).
-- Do not remove or overwrite existing *cursor/rules
+- We use the Next.js App Router (`app/` folder).
+- Do not remove or overwrite existing `.cursor/rules` files.
