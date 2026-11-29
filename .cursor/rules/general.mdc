@@ -1,10 +1,10 @@
 ---
 alwaysApply: true
-description: Global Rules for Simple HTML/JS Apps (No Backend)
+description: Global Rules for Home-Cooked HTML/JS Apps (No Backend)
 globs: **/*.{html,js}
 ---
 
-# General Guidelines for Simple Web Apps
+# General Guidelines for Home-Cooked Apps
 
 ## Code Quality
 - Use ES6+ features (let/const, arrow functions, template literals)

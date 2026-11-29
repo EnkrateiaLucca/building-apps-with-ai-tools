@@ -5,7 +5,7 @@ description: Project structure and organization guidelines for AI-assisted web d
 
 # Project Structure and Organization
 
-This project follows a structured approach to building simple web apps with AI tools.
+This project follows a structured approach to building home-cooked apps with AI tools.
 
 ## Repository Structure
 
@@ -23,9 +23,9 @@ This project follows a structured approach to building simple web apps with AI t
   - Organized by topic or tool (e.g., `1-claude-walkthrough`, `2-cursor-walkthrough`)
   - Include migration guides and examples
 
-- **presentation/**: Course materials and visual assets
-  - PDFs, images, and HTML presentations
-  - Keep assets organized by date or topic
+- **presentation/**: The course deck
+  - `presentation.md` (Marp source) and `presentation.html`
+  - Images live in `assets/`
 
 ## App Development Standards
 
@@ -37,7 +37,7 @@ This project follows a structured approach to building simple web apps with AI t
 ### Naming Conventions
 - Use kebab-case for directories and files
 - Use descriptive names that indicate functionality
-- Include version numbers for iterations (e.g., `quiz-app-version2`)
+- Include version numbers for iterations
 
 ### Documentation Requirements
 - Every app should have a clear purpose
@@ -48,7 +48,7 @@ This project follows a structured approach to building simple web apps with AI t
 ## Key Files to Reference
 
 - [README.md](mdc:README.md) - Main project documentation
-- [apps/simple-webpage/index.html](mdc:apps/simple-webpage/index.html) - Basic landing page example
+- [apps/welcome-page/index.html](mdc:apps/welcome-page/index.html) - Basic landing page example
 - [apps/quiz-app/index.html](mdc:apps/quiz-app/index.html) - Interactive quiz application
 - [tutorials/first-web-app.md](mdc:tutorials/first-web-app.md) - Getting started guide
 

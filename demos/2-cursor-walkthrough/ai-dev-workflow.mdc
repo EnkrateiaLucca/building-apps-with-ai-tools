@@ -39,7 +39,7 @@ Problem Definition → Research → Flow Diagramming → Specification
 - Create detailed spec documents in markdown
 - Include user stories and acceptance criteria
 - Define data structures and API requirements
-- Set up .cursorrules for the project
+- Set up `AGENTS.md` or `.cursor/rules` for the project
 
 ### 3. Development Phase
 - Start with Claude Artifacts/Projects for prototyping
@@ -75,8 +75,8 @@ Problem Definition → Research → Flow Diagramming → Specification
 
 ## Key Resources
 
-- [Claude Documentation](https://docs.anthropic.com/claude/)
-- [Cursor Documentation](https://docs.cursor.com/)
+- [Claude Documentation](https://platform.claude.com/docs)
+- [Cursor Documentation](https://cursor.com/docs)
 - [Claude Tokenizer Tool](https://claude-tokenizer.vercel.app/)
 - [Cursor Rules Examples](https://github.com/PatrickJS/awesome-cursorrules)
 

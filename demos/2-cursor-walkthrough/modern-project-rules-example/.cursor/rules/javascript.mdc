@@ -1,0 +1,13 @@
+---
+description: JavaScript conventions
+globs: **/*.js
+alwaysApply: false
+---
+
+# JavaScript Rules
+
+When working on JavaScript files:
+- Use modern ES6+ syntax
+- Implement proper error handling
+- Add JSDoc comments
+- Follow functional programming principles where appropriate

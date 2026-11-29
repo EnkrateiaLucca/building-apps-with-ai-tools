@@ -7,4 +7,3 @@
 
 - After each session where you create or edit a file, make sure to create
 - or update a `progress_status.md` file with a single line explaining what was done and writing the names of the files involved.
-- 
