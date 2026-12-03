@@ -1,0 +1,768 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Home-Cooked Apps</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ===== scene-deck engine: theme tokens =====
+   Lucas's presentation look: cream paper, near-black ink, one deep red.
+   Fraunces carries the voice, Inter the labels, Caveat the marker notes, JetBrains Mono the code. */
+:root{
+  --paper:#F5EDE0; --ink:#1F1B16; --muted:#6B5E52; --faint:#D9CCBA;
+  --accent:#9B2C2C; --accent-soft:#F5D9CF; --mark:#EBC5B6; --warn:#9B2C2C;
+  --serif:'Fraunces',Georgia,serif; --sans:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --hand:'Caveat','Segoe Print','Bradley Hand',cursive; --mono:'JetBrains Mono',ui-monospace,Menlo,monospace;
+  --ease:cubic-bezier(.2,.7,.2,1); --t:.55s;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:var(--paper)}
+body{font-family:var(--serif);color:var(--ink);-webkit-font-smoothing:antialiased}
+#stage{position:absolute;left:50%;top:50%;width:1600px;height:900px;transform-origin:center}
+
+/* ===== scenes ===== */
+.scene{position:absolute;inset:0 0 100px 0;padding:64px 90px;opacity:0;visibility:hidden;transition:opacity .45s var(--ease),visibility 0s .45s}
+.scene.active{opacity:1;visibility:visible;transition:opacity .45s var(--ease)}
+.scene.reset,.scene.reset *{transition:none!important}
+
+/* ===== type ===== */
+h1,.title{font:500 50px/1.15 var(--serif);letter-spacing:-.01em;margin:4px 0 26px}
+.lede{font:400 54px/1.3 var(--serif);max-width:1250px}
+.body{font:400 26px/1.55 var(--serif);max-width:1100px}
+.small{font:400 20px/1.5 var(--serif);color:var(--muted)}
+.label{font:400 15px/1.5 var(--sans);color:var(--muted);letter-spacing:.02em}
+.kicker{display:flex;align-items:center;gap:14px;margin-bottom:10px;font:600 18px/1.4 var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--accent)}
+.mono{font-family:var(--mono)}
+.hand{font-family:var(--hand);font-weight:600;color:var(--accent)}
+code{font-family:var(--mono);font-size:.82em;background:color-mix(in srgb,var(--ink) 7%,transparent);padding:.04em .32em;border-radius:4px}
+.code{font:20px/1.65 var(--mono);color:var(--ink);background:color-mix(in srgb,var(--ink) 5.5%,transparent);padding:16px 22px;border-radius:6px;white-space:pre}
+.accent{color:var(--accent)} .muted{color:var(--muted)} .warn{color:var(--warn)}
+.src{position:absolute;left:90px;bottom:14px;font:italic 16px/1.4 var(--serif);color:var(--muted)}
+.abs{position:absolute}
+.row{display:flex;gap:48px;align-items:flex-start}
+.col{display:flex;flex-direction:column;gap:18px}
+.card{border:1.5px solid var(--ink);padding:22px 26px;background:var(--paper)}
+.card.soft{border-color:var(--faint)}
+.card.hi{border-color:var(--accent);background:var(--accent-soft)}
+svg{overflow:visible}
+/* drawings: Inter 500 labels by default; .serif for names and numbers, .t-label for small captions,
+   .hand for marker notes, .mono for code. The colour classes below also work on .hand. */
+svg text{font-family:var(--sans);font-weight:500} svg text:not([fill]){fill:var(--ink)}
+svg text.serif{font-family:var(--serif);font-weight:400}
+svg text:is(.t-label,.mono){font-weight:400}
+svg text.hand{fill:var(--accent)}
+svg :is(text,tspan).accent{fill:var(--accent)} svg :is(text,tspan).muted{fill:var(--muted)} svg :is(text,tspan).warn{fill:var(--warn)}
+.ink{stroke:var(--ink);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.ink.acc{stroke:var(--accent)} .ink.warn{stroke:var(--warn)} .ink.thin{stroke-width:1} .ink.faint{stroke:var(--faint)}
+.fill-acc{fill:var(--accent)} .fill-soft{fill:var(--accent-soft)} .fill-paper{fill:var(--paper)} .fill-ink{fill:var(--ink)}
+
+/* ===== step states =====
+   data-step=n  hidden until local step n, then animates in
+   data-fx=n    always visible; its effect (mark sweep, strike, .glow) fires at n
+   data-dim=n   ghosts to faint at n        data-out=n  disappears at n          */
+[data-step]{transition:opacity var(--t) var(--ease),transform var(--t) var(--ease)}
+[data-step]:not(.on){opacity:0;transform:translateY(10px)}
+svg [data-step]:not(.on){transform:none}
+.pop{transform-box:fill-box;transform-origin:center}
+.pop[data-step]:not(.on){transform:scale(.6)}
+.dimmed{opacity:.18!important}
+.gone{opacity:0!important;pointer-events:none}
+[data-dim],[data-out]{transition:opacity var(--t) var(--ease),transform var(--t) var(--ease)}
+
+/* draw-on strokes: any shape inside .draw traces itself; fills fade in after */
+.draw[data-step]:not(.on){opacity:1;transform:none}
+.draw-shape{stroke-dasharray:var(--len);stroke-dashoffset:0;
+  transition:stroke-dashoffset .9s var(--ease) min(calc(var(--i,0)*.12s),1.4s),fill-opacity .4s ease min(calc(var(--i,0)*.12s + .5s),1.9s)}
+.draw:not(.on) .draw-shape,.draw-shape.draw:not(.on){stroke-dashoffset:var(--len);fill-opacity:0}
+.draw text,.draw-fade{transition:opacity .4s ease .45s}
+.draw:not(.on) :is(text,.draw-fade){opacity:0}
+.draw-fade.draw[data-step]:not(.on){opacity:0}
+
+/* marker highlight + strike sweep in */
+mark{color:inherit;background:linear-gradient(var(--mark),var(--mark)) no-repeat 0 0/100% 100%;padding:0 .12em;margin:0 -.04em;transition:background-size .6s var(--ease) .15s}
+s{text-decoration:none;position:relative;white-space:nowrap}
+s::after{content:'';position:absolute;left:-.05em;right:-.05em;top:56%;height:2px;background:var(--warn);transform-origin:left;transition:transform .5s var(--ease) .1s}
+mark[data-fx]:not(.fx-on),[data-step]:not(.on) mark,mark[data-step]:not(.on){background-size:0 100%}
+s[data-fx]:not(.fx-on)::after,[data-step]:not(.on) s::after{transform:scaleX(0)}
+.glow:not([data-step]):not(.draw-shape){transition:color .4s,stroke .4s,fill .4s,border-color .4s}
+[data-step].glow{transition:opacity var(--t) var(--ease),transform var(--t) var(--ease),color .4s,fill .4s,stroke .4s,border-color .4s}
+.glow.fx-on{color:var(--accent);border-color:var(--accent)}
+svg .glow.fx-on:not(text){stroke:var(--accent)} svg text.glow.fx-on{fill:var(--accent)}
+
+/* ambient motion */
+.spin{animation:spin 7s linear infinite;transform-box:fill-box;transform-origin:center}
+.float{animation:float 3.2s ease-in-out infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes float{50%{transform:translateY(-6px)}}
+.sketch{filter:url(#sketch)}
+
+/* ===== timeline ===== */
+#timeline{position:absolute;left:90px;right:90px;bottom:26px;height:56px;cursor:pointer;touch-action:none}
+#timeline .rail,#timeline .fill{position:absolute;left:0;top:40px;height:2px;background:var(--faint)}
+#timeline .rail{right:0}
+#timeline .fill{background:var(--accent);transition:width var(--t) var(--ease)}
+.dot{position:absolute;top:36px;width:10px;height:10px;margin-left:-5px;border-radius:50%;border:1.5px solid var(--faint);background:var(--paper);transition:.3s}
+.dot.past{background:var(--accent);border-color:var(--accent)}
+.dot b{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);font:400 13px var(--sans);color:var(--muted)}
+.dot i{position:absolute;bottom:34px;left:50%;transform:translateX(-50%);white-space:nowrap;font:italic 15px var(--serif);color:var(--ink);background:var(--paper);padding:2px 8px;opacity:0;transition:opacity .2s;pointer-events:none}
+.dot:hover i{opacity:1}
+#mascot{position:absolute;top:9px;width:32px;margin-left:-16px;color:var(--ink);transition:left var(--t) var(--ease);pointer-events:none}
+#mascot svg{display:block;width:32px;height:32px;transform-origin:50% 100%}
+#mascot.back svg{transform:scaleX(-1)}
+#mascot.walk svg{animation:waddle .2s ease-in-out infinite alternate}
+#mascot .eye{transform-box:fill-box;transform-origin:center;animation:blink 5s infinite}
+@keyframes waddle{from{rotate:-8deg}to{rotate:8deg;translate:0 -1.5px}}
+@keyframes blink{0%,95%,100%{scale:1 1}97.5%{scale:1 .1}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="sketch"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="2.4"/></filter>
+  <pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" style="stroke:var(--ink)" stroke-width="1.2"/></pattern>
+</svg>
+
+<div id="stage">
+<!-- ===================== SCENES START ===================== -->
+
+<style>
+.big{font:500 88px/1 var(--serif);letter-spacing:-.02em}
+.qt{font:italic 400 28px/1.45 var(--serif)}
+.tag{font:500 20px var(--mono);color:var(--accent)}
+.rowline{border-top:1px solid var(--faint);padding-top:14px}
+</style>
+
+<!-- ================= 1 · A home-cooked meal ================= -->
+<section class="scene" data-chapter="A home-cooked meal">
+  <span class="label" style="display:block;margin-bottom:70px">Lucas Soares · O'Reilly Live Training · 2026 edition</span>
+  <span class="kicker">Building home-cooked apps with AI tools</span>
+  <p style="font:500 86px/1.08 var(--serif);letter-spacing:-.015em;max-width:900px">Software for the<br>people <mark data-fx="2">you know</mark>.</p>
+  <p class="body muted" data-step="1" style="margin-top:36px;max-width:720px">Small apps, made with AI, that run in the browser you already have.</p>
+  <svg class="abs sketch" style="left:1060px;top:150px" width="420" height="470" viewBox="0 0 420 470">
+    <g class="float"><g class="draw" data-step="1">
+      <path class="ink acc" d="M130 120 c-20 -25 20 -40 0 -70 M200 120 c-20 -25 20 -40 0 -70 M270 120 c-20 -25 20 -40 0 -70"/>
+    </g></g>
+    <g class="draw" data-step="1">
+      <rect class="ink fill-paper" x="20" y="140" width="380" height="270" rx="8"/>
+      <path class="ink" d="M20 180 H400"/>
+      <circle class="ink" cx="44" cy="160" r="6"/><circle class="ink" cx="64" cy="160" r="6"/><circle class="ink" cx="84" cy="160" r="6"/>
+      <path class="ink thin" d="M60 220 H250 M60 262 H340 M60 296 H300 M60 330 H320"/>
+      <rect class="ink acc" x="60" y="358" width="120" height="30" rx="4"/>
+    </g>
+    <text x="210" y="456" text-anchor="middle" class="hand" font-size="34" data-step="3">for 4 people, not 4 million</text>
+  </svg>
+</section>
+
+<section class="scene">
+  <span class="kicker">today's menu</span>
+  <h1>Five courses</h1>
+  <div class="row" style="gap:44px;margin-top:60px">
+    <div class="col" data-step="1" style="width:240px">
+      <svg class="draw sketch" data-step="1" width="120" height="110" viewBox="0 0 100 100"><path class="ink" d="M10 55 H90 C90 80 75 92 50 92 C25 92 10 80 10 55 Z M4 55 H96"/><path class="ink acc" d="M35 42 c-8 -10 8 -16 0 -28 M55 42 c-8 -10 8 -16 0 -28"/></svg>
+      <span class="label">1 · 2</span><span class="body" style="font-size:25px;line-height:1.3">Why <mark>home-cooked</mark></span>
+    </div>
+    <div class="col" data-step="2" style="width:240px">
+      <svg class="draw sketch" data-step="2" width="120" height="110" viewBox="0 0 100 100"><path class="ink" d="M5 60 H95"/><circle class="ink" cx="20" cy="60" r="6"/><circle class="ink" cx="50" cy="60" r="6"/><circle class="ink acc" cx="80" cy="60" r="9"/></svg>
+      <span class="label">3</span><span class="body" style="font-size:25px;line-height:1.3">What changed in 2026</span>
+    </div>
+    <div class="col" data-step="3" style="width:240px">
+      <svg class="draw sketch" data-step="3" width="120" height="110" viewBox="0 0 100 100"><path class="ink" d="M25 10 H65 L80 25 V90 H25 Z M65 10 V25 H80"/><text x="52" y="66" text-anchor="middle" class="mono" font-size="16">&lt;/&gt;</text></svg>
+      <span class="label">4</span><span class="body" style="font-size:25px;line-height:1.3">The kitchen: one HTML file</span>
+    </div>
+    <div class="col" data-step="4" style="width:240px">
+      <svg class="draw sketch" data-step="4" width="120" height="110" viewBox="0 0 100 100"><path class="ink" d="M80 50 A30 30 0 1 1 65 24 M58 14 L67 24 L55 30"/></svg>
+      <span class="label">5 · 6</span><span class="body" style="font-size:25px;line-height:1.3">The recipe and the stove</span>
+    </div>
+    <div class="col" data-step="5" style="width:240px">
+      <svg class="draw sketch" data-step="5" width="120" height="110" viewBox="0 0 100 100"><circle class="ink" cx="30" cy="35" r="11"/><path class="ink" d="M10 85 C10 62 50 62 50 85"/><circle class="ink" cx="70" cy="35" r="11"/><path class="ink" d="M50 85 C50 62 90 62 90 85"/></svg>
+      <span class="label">7 · 8</span><span class="body" style="font-size:25px;line-height:1.3">Serving it to others</span>
+    </div>
+  </div>
+</section>
+
+<section class="scene">
+  <span class="kicker">Robin Sloan · February 2020</span>
+  <p class="lede" style="margin-top:40px;font-size:58px">
+    <span>“I made a messaging app</span><br>
+    <span data-step="1">for, and with, my family.</span><br>
+    <span data-step="2">It is ruthlessly simple;</span><br>
+    <span data-step="3">we love it;</span><br>
+    <span data-step="4"><mark>no one else will ever use it.</mark>”</span>
+  </p>
+  <p class="src">Robin Sloan, “An app can be a home-cooked meal,” robinsloan.com, 2020</p>
+</section>
+
+<section class="scene">
+  <span class="kicker">Robin Sloan's family app, 2020</span>
+  <h1>BoopSnoop, by the numbers</h1>
+  <div class="row" style="gap:100px;margin-top:24px">
+    <div class="col" data-step="1" style="gap:8px"><span class="big">4</span><span class="label">daily active users</span></div>
+    <div class="col" data-step="2" style="gap:8px"><span class="big">0</span><span class="label">churn</span></div>
+    <div class="col" data-step="3" style="gap:8px"><span class="big">3</span><span class="label">time zones</span></div>
+    <div class="col" data-step="4" style="gap:8px"><span class="big">~1 week</span><span class="label">to build</span></div>
+  </div>
+  <svg class="sketch" width="1200" height="150" viewBox="0 0 1200 150" style="margin-top:40px">
+    <g class="draw" data-step="5">
+      <rect class="ink" x="0" y="20" width="560" height="44" style="fill:url(#hatch)"/>
+      <rect class="ink" x="560" y="20" width="560" height="44"/>
+      <text x="0" y="96" font-size="18">code signing &amp; provisioning</text>
+      <text x="560" y="96" font-size="18" class="muted">the actual app</text>
+    </g>
+    <text x="760" y="140" class="hand" font-size="34" data-step="6">the plumbing ate the week</text>
+  </svg>
+  <p class="qt accent" data-step="7" style="margin-top:16px">“In a better world, I would have built this in a day.”</p>
+  <p class="src">Robin Sloan, “An app can be a home-cooked meal,” 2020 (updates through 2026)</p>
+</section>
+
+<section class="scene">
+  <span class="kicker">Robin Sloan</span>
+  <h1>Two reasons to learn</h1>
+  <div class="row" style="gap:60px;margin-top:40px">
+    <div class="card" data-step="1" style="width:600px;min-height:230px">
+      <span class="label" style="letter-spacing:.14em;text-transform:uppercase">Learn to code</span>
+      <p class="qt" style="margin-top:16px">“‘Learn to code’ goes on your resume.”</p>
+    </div>
+    <div class="card glow" data-step="2" data-fx="3" style="width:600px;min-height:230px">
+      <span class="label" style="letter-spacing:.14em;text-transform:uppercase">Learn to cook</span>
+      <p class="qt" style="margin-top:16px">“People don't only learn to cook so they can become chefs.”</p>
+    </div>
+  </div>
+  <p class="hand" data-step="4" style="font-size:38px;margin:26px 0 0 680px">the frame for today</p>
+</section>
+
+<!-- ================= 2 · The long tail ================= -->
+<section class="scene" data-chapter="The long tail">
+  <span class="kicker">Maggie Appleton · Local-First Conf, Berlin · May 2024</span>
+  <h1>The long tail of user needs</h1>
+  <svg class="sketch" width="1400" height="500" viewBox="0 0 1400 500">
+    <g class="draw">
+      <path class="ink" d="M80 20 V440 H1360"/>
+      <path class="ink" d="M70 32 L80 20 L90 32 M1348 430 L1360 440 L1348 450"/>
+    </g>
+    <text x="96" y="30" class="t-label muted" font-size="17">people who share the need ↑</text>
+    <text x="1360" y="476" class="t-label muted" font-size="17" text-anchor="end">how specific the need is →</text>
+    <path class="ink draw" data-step="1" style="stroke-width:2.4" d="M96 40 C 130 300, 250 395, 600 418 S 1100 430, 1340 432"/>
+    <g data-step="2"><text x="190" y="100" class="serif" font-size="28">industrial software</text><text x="190" y="130" class="t-label muted" font-size="17">Gmail · Excel · Notion</text></g>
+    <g data-step="3" class="pop"><circle cx="700" cy="421" r="6" class="fill-ink"/><text x="700" y="388" text-anchor="middle" font-size="18">newborn feeding log</text></g>
+    <g data-step="4" class="pop"><circle cx="950" cy="427" r="6" class="fill-ink"/><text x="950" y="362" text-anchor="middle" font-size="18">glucose display for a partner</text></g>
+    <g data-step="5" class="pop"><circle cx="1200" cy="430" r="6" class="fill-ink"/><text x="1200" y="388" text-anchor="middle" font-size="18">a pancake planner</text></g>
+    <text x="700" y="190" text-anchor="middle" class="hand" font-size="36" data-step="6">no market, no app</text>
+    <path class="ink acc draw" data-step="7" style="stroke-width:2.2" d="M620 330 Q 980 280 1340 320"/>
+    <text x="980" y="270" text-anchor="middle" class="serif accent" font-size="28" data-step="7">home-cooked software lives here</text>
+  </svg>
+  <p class="src">Maggie Appleton, “Home-Cooked Software and Barefoot Developers,” 2024 · long-tail framing via Kasey Klimes</p>
+</section>
+
+<section class="scene">
+  <h1>Two kinds of software</h1>
+  <div style="display:grid;grid-template-columns:580px 640px;column-gap:90px;row-gap:16px;margin-top:20px">
+    <span class="kicker" style="color:var(--muted)">Industrial</span><span class="kicker">Home-cooked</span>
+    <span class="body rowline" data-step="1">One size fits millions</span><span class="body rowline" data-step="1">Fits the people you know</span>
+    <span class="body rowline" data-step="2">Built by strangers, at scale</span><span class="body rowline" data-step="2">Built with local context</span>
+    <span class="body rowline" data-step="3">Profit-driven</span><span class="body rowline" data-step="3">Problem-driven</span>
+    <span class="body rowline" data-step="4">Changes when the roadmap says</span><span class="body rowline qt" data-step="4">“It won't change unless we want it to change.”</span>
+  </div>
+  <p class="hand" data-step="5" style="font-size:38px;margin:30px 0 0 670px">rough edges are fine</p>
+  <p class="src">Maggie Appleton, 2024 · Robin Sloan, 2020</p>
+</section>
+
+<section class="scene">
+  <span class="kicker">China · 1960s–70s</span>
+  <h1>Barefoot doctors</h1>
+  <div class="row" style="gap:80px;margin-top:10px;align-items:center">
+    <div class="col" data-step="1" style="gap:8px;width:420px"><span class="big">1.5M+</span><span class="label">barefoot doctors serving by the mid-1970s</span></div>
+    <svg class="sketch" width="640" height="220" viewBox="0 0 640 220">
+      <g class="draw" data-step="2"><path class="ink" d="M40 10 V190 H600"/></g>
+      <text x="52" y="22" class="t-label muted" font-size="16" data-step="2">life expectancy</text>
+      <path class="ink acc draw" data-step="2" style="stroke-width:2.4" d="M110 160 L540 50"/>
+      <g data-step="2"><circle cx="110" cy="160" r="6" class="fill-ink"/><text x="110" y="140" text-anchor="middle" class="serif" font-size="28">35</text>
+      <circle cx="540" cy="50" r="7" class="fill-acc"/><text x="540" y="32" text-anchor="middle" class="serif accent" font-size="28">63</text></g>
+    </svg>
+  </div>
+  <div data-step="3" style="margin-top:40px">
+    <p class="lede">Barefoot <mark>developers</mark></p>
+    <p class="body muted" style="margin-top:8px">Curious people who aren't full-time programmers, building software for their own community.</p>
+  </div>
+  <p class="hand abs" data-step="4" style="font-size:38px;left:960px;top:590px">that's who this course is for</p>
+  <p class="src">figures as cited by Maggie Appleton, “Home-Cooked Software and Barefoot Developers,” 2024</p>
+</section>
+
+<section class="scene">
+  <span class="kicker">2024</span>
+  <h1>What stopped them</h1>
+  <svg class="sketch" width="1400" height="300" viewBox="0 0 1400 300">
+    <g class="draw"><circle class="ink" cx="90" cy="90" r="30"/><path class="ink" d="M40 190 C40 130 140 130 140 190"/></g>
+    <text x="90" y="230" text-anchor="middle" class="serif" font-size="24">barefoot dev</text>
+    <g class="draw" font-size="17">
+      <rect class="ink" x="220" y="40" width="200" height="44" rx="4"/><text x="320" y="68" text-anchor="middle">spreadsheets</text>
+      <rect class="ink" x="220" y="104" width="200" height="44" rx="4"/><text x="320" y="132" text-anchor="middle">no-code tools</text>
+      <rect class="ink" x="220" y="168" width="200" height="44" rx="4"/><text x="320" y="196" text-anchor="middle">a chatbot</text>
+    </g>
+    <g class="draw" data-step="1">
+      <path class="ink acc" style="stroke-width:2.2" d="M560 20 H640 V260 H560 Z M560 60 H640 M560 100 H640 M560 140 H640 M560 180 H640 M560 220 H640 M600 20 V60 M580 60 V100 M620 60 V100 M600 100 V140 M580 140 V180 M620 140 V180 M600 180 V220 M580 220 V260 M620 220 V260"/>
+    </g>
+    <text x="600" y="292" text-anchor="middle" class="serif accent" font-size="24" data-step="1">the command line wall</text>
+    <g class="draw" data-step="1">
+      <rect class="ink" x="740" y="50" width="280" height="170" rx="6"/><path class="ink" d="M740 80 H1020"/>
+      <text x="770" y="140" class="mono" font-size="28">&gt;_</text>
+    </g>
+    <text x="880" y="252" text-anchor="middle" font-size="17" class="muted" data-step="1">deploys · databases · auth</text>
+    <g class="draw" data-step="3">
+      <rect class="ink" x="1110" y="60" width="90" height="44" style="--i:0"/><path class="ink" d="M1125 60 v-10 h14 v10 M1171 60 v-10 h14 v10" style="--i:0"/>
+      <rect class="ink" x="1240" y="130" width="90" height="44" style="--i:1"/><path class="ink" d="M1255 130 v-10 h14 v10 M1301 130 v-10 h14 v10" style="--i:1"/>
+      <rect class="ink" x="1130" y="180" width="90" height="44" style="--i:2"/><path class="ink" d="M1145 180 v-10 h14 v10 M1191 180 v-10 h14 v10" style="--i:2"/>
+    </g>
+    <text x="1220" y="270" text-anchor="middle" font-size="17" class="muted" data-step="3">pieces, no glue</text>
+  </svg>
+  <p class="qt" data-step="2" data-dim="4" style="margin-top:34px">“But they never make it over what I call the <mark>command line wall</mark>.”</p>
+  <p class="qt" data-step="4" style="margin-top:10px">“Language models give you a bunch of <mark>disconnected lego pieces</mark>.”</p>
+  <p class="src">Maggie Appleton, “Home-Cooked Software and Barefoot Developers,” 2024</p>
+</section>
+
+<!-- ================= 3 · 2026: the wall came down ================= -->
+<section class="scene" data-chapter="2026: the wall came down">
+  <span class="kicker">2024 → 2026</span>
+  <h1>The big labs started building kitchens</h1>
+  <svg class="sketch" width="1400" height="480" viewBox="0 0 1400 480">
+    <path class="ink draw" d="M30 230 H1330 M1318 222 L1330 230 L1318 238"/>
+    <g text-anchor="middle">
+      <g data-step="1" class="pop"><circle cx="70" cy="230" r="8" class="fill-ink"/></g>
+      <g data-step="1" text-anchor="start"><text x="56" y="120" class="serif" font-size="24">Aug 2024</text><text x="56" y="150" font-size="18">Claude Artifacts</text><text x="56" y="176" class="t-label muted" font-size="15">small apps inside the chat</text></g>
+      <g data-step="2" class="pop"><circle cx="273" cy="230" r="8" class="fill-ink"/></g>
+      <g data-step="2"><text x="273" y="290" class="serif" font-size="24">Jun 2025</text><text x="273" y="320" font-size="18">AI-powered artifacts</text><text x="273" y="346" class="t-label muted" font-size="15">apps that call Claude</text></g>
+      <g data-step="3" class="pop"><circle cx="476" cy="230" r="8" class="fill-ink"/></g>
+      <g data-step="3"><text x="476" y="120" class="serif" font-size="24">Oct 2025</text><text x="476" y="150" font-size="18">Apps in ChatGPT</text><text x="476" y="176" class="t-label muted" font-size="15">built on MCP</text></g>
+      <g data-step="4" class="pop"><circle cx="679" cy="230" r="8" class="fill-ink"/></g>
+      <g data-step="4"><text x="679" y="290" class="serif" font-size="24">Jan 2026</text><text x="679" y="320" font-size="18">Claude Cowork</text><text x="679" y="346" class="t-label muted" font-size="15">“Claude Code without the code”</text></g>
+      <g data-step="5" class="pop"><circle cx="882" cy="230" r="8" class="fill-ink"/></g>
+      <g data-step="5"><text x="882" y="120" class="serif" font-size="24">Mar 2026</text><text x="882" y="150" font-size="18">AI Studio Build</text><text x="882" y="176" class="t-label muted" font-size="15">login + database, by prompt</text></g>
+      <g data-step="6" class="pop"><circle cx="1085" cy="230" r="8" class="fill-ink"/></g>
+      <g data-step="6"><text x="1085" y="290" class="serif" font-size="24">Sep 2026</text><text x="1085" y="320" font-size="18">One Claude</text><text x="1085" y="346" class="t-label muted" font-size="15">artifacts keep their own data</text></g>
+      <g data-step="7" class="pop"><circle cx="1288" cy="230" r="11" class="fill-acc"/></g>
+      <g data-step="7"><text x="1288" y="120" class="serif accent" font-size="24">Now</text><text x="1288" y="150" font-size="18" class="accent">Install as app</text><text x="1288" y="176" class="t-label muted" font-size="15">an artifact in your Dock</text></g>
+    </g>
+    <text x="1250" y="430" text-anchor="middle" class="hand" font-size="38" data-step="8">intention → software</text>
+  </svg>
+  <p class="src">Anthropic, OpenAI and Google release posts · links in home-cooked-apps-beats.md</p>
+</section>
+
+<section class="scene">
+  <h1>How much is being cooked?</h1>
+  <div class="row" style="gap:80px;margin-top:50px">
+    <div class="col" data-step="1" style="width:400px;gap:10px"><span class="big">500M+</span><span class="body" style="font-size:24px;line-height:1.35">artifacts created in Claude</span><span class="label">Anthropic · June 2025</span></div>
+    <div class="col" data-step="2" style="width:400px;gap:10px"><span class="big">~1M</span><span class="body" style="font-size:24px;line-height:1.35">new Lovable projects every week</span><span class="label">TechCrunch · June 2026 · company-reported</span></div>
+    <div class="col" data-step="3" style="width:400px;gap:10px"><span class="big accent">3×</span><span class="body" style="font-size:24px;line-height:1.35">faster growth of knowledge workers than developers on Codex</span><span class="label">Axios · June 2026</span></div>
+  </div>
+  <p class="hand" data-step="4" style="font-size:40px;margin:60px 0 0 480px">the cooks aren't all chefs</p>
+  <p class="src">company-reported figures, unaudited</p>
+</section>
+
+<section class="scene">
+  <span class="kicker">Claude Desktop · new</span>
+  <h1>From artifact to app in four clicks</h1>
+  <svg width="1400" height="150" viewBox="0 0 1400 150">
+    <line class="ink thin" x1="110" y1="40" x2="1290" y2="40"/>
+    <g text-anchor="middle" font-size="19">
+      <circle class="ink fill-paper" cx="110" cy="40" r="24"/><circle class="fill-acc pop" data-step="1" cx="110" cy="40" r="24"/><text x="110" y="47" class="serif" font-size="22">1</text><text x="110" y="100">Open the artifact</text>
+      <circle class="ink fill-paper" cx="503" cy="40" r="24"/><circle class="fill-acc pop" data-step="2" cx="503" cy="40" r="24"/><text x="503" y="47" class="serif" font-size="22">2</text><text x="503" y="100">Open its title menu</text>
+      <circle class="ink fill-paper" cx="896" cy="40" r="24"/><circle class="fill-acc pop" data-step="3" cx="896" cy="40" r="24"/><text x="896" y="47" class="serif" font-size="22">3</text><text x="896" y="100">“Install as app”</text>
+      <circle class="ink fill-paper" cx="1290" cy="40" r="24"/><circle class="fill-acc pop" data-step="4" cx="1290" cy="40" r="24"/><text x="1290" y="47" class="serif" font-size="22">4</text><text x="1290" y="100">Confirm Install</text>
+    </g>
+  </svg>
+  <div class="row" style="gap:80px;margin-top:40px;align-items:center">
+    <svg class="sketch" width="620" height="150" viewBox="0 0 620 150">
+      <g class="draw" data-step="5">
+        <rect class="ink" x="10" y="40" width="600" height="96" rx="22"/>
+        <rect class="ink" x="50" y="58" width="60" height="60" rx="14"/><rect class="ink" x="140" y="58" width="60" height="60" rx="14"/>
+        <rect class="ink" x="230" y="58" width="60" height="60" rx="14"/><rect class="ink" x="320" y="58" width="60" height="60" rx="14"/>
+      </g>
+      <g data-step="5" class="pop"><rect class="ink acc fill-soft" x="430" y="50" width="76" height="76" rx="16"/><text x="468" y="98" text-anchor="middle" class="mono accent" font-size="22">&lt;/&gt;</text></g>
+      <text x="468" y="26" text-anchor="middle" class="hand" font-size="30" data-step="5">your app</text>
+    </svg>
+    <div class="col" style="width:620px">
+      <p class="body" data-step="6">Edit the artifact, and the installed app changes too. No build step.</p>
+      <p class="hand" data-step="7" style="font-size:38px">Sloan's week → four clicks</p>
+    </div>
+  </div>
+  <p class="src">Claude Help Center, “Install an artifact as an app”</p>
+</section>
+
+<section class="scene">
+  <span class="kicker">the catch</span>
+  <p class="lede" style="margin-top:30px">
+    <span data-dim="4">It feels like an app <s data-fx="3">you own</s>.</span><br>
+    <span data-step="1" data-dim="4">It runs only while you're online</span><br>
+    <span data-step="2" data-dim="4">and signed in to Claude Desktop.</span>
+  </p>
+  <p class="lede" data-step="4" style="margin-top:40px">You're <mark>renting</mark> the kitchen.</p>
+  <p class="qt muted" data-step="5" style="margin-top:40px;max-width:1100px">“And it turns out what they've built was never actually theirs all along.” <span class="label">Maggie Appleton, 2024</span></p>
+</section>
+
+<section class="scene">
+  <h1>Where does your app live?</h1>
+  <svg class="sketch" width="1400" height="520" viewBox="0 0 1400 520">
+    <g class="draw">
+      <path class="ink" d="M80 20 V460 H1360"/>
+      <path class="ink" d="M70 32 L80 20 L90 32 M1348 450 L1360 460 L1348 470"/>
+    </g>
+    <text x="96" y="30" class="t-label muted" font-size="17">how much of it is yours ↑</text>
+    <text x="1360" y="496" class="t-label muted" font-size="17" text-anchor="end">how easy it is to start →</text>
+    <g data-step="1" class="pop"><circle cx="190" cy="90" r="9" class="fill-ink"/></g>
+    <g data-step="1"><text x="210" y="86" class="serif" font-size="24">BoopSnoop, 2020</text><text x="210" y="112" class="t-label muted" font-size="16">a week of Xcode, AWS, TestFlight</text></g>
+    <g data-step="2" class="pop"><circle cx="1260" cy="410" r="9" class="fill-ink"/></g>
+    <g data-step="2" text-anchor="end"><text x="1240" y="406" class="serif" font-size="24">Claude artifact / installed app</text><text x="1240" y="432" class="t-label muted" font-size="16">needs Claude to run</text></g>
+    <g data-step="3" class="pop"><circle cx="1020" cy="280" r="9" class="fill-ink"/></g>
+    <g data-step="3"><text x="1040" y="276" class="serif" font-size="24">Hosted builders</text><text x="1040" y="302" class="t-label muted" font-size="16">Lovable · v0 · Replit · AI Studio</text></g>
+    <g data-step="4" class="pop"><circle cx="740" cy="120" r="12" class="fill-acc"/></g>
+    <g data-step="4"><text x="764" y="116" class="serif accent" font-size="26">One .html file on your disk</text><text x="764" y="144" class="t-label muted" font-size="16">opens offline · yours to copy</text></g>
+    <path class="ink acc draw" data-step="5" stroke-dasharray="7 7" d="M1256 392 C 1180 350, 900 360, 742 146"/>
+    <path class="ink acc draw" data-step="5" d="M732 158 L742 144 L752 158"/>
+    <text x="560" y="240" text-anchor="middle" class="hand" font-size="36" data-step="6">prototype there, keep it here</text>
+  </svg>
+  <p class="src">positions are illustrative</p>
+</section>
+
+<!-- ================= 4 · The kitchen ================= -->
+<section class="scene" data-chapter="The kitchen">
+  <span class="kicker">the question for today</span>
+  <p class="lede" style="margin-top:40px">
+    <span>What is the <mark data-fx="1">least</mark> technical stuff you need to know</span><br>
+    <span data-step="1">to ask AI for an app that works?</span>
+  </p>
+  <p class="lede accent" data-step="2" style="margin-top:70px">Not a language. A vocabulary.</p>
+</section>
+
+<section class="scene">
+  <h1>One file. Three jobs.</h1>
+  <div class="col" style="width:640px;gap:20px;margin-top:10px">
+    <div class="card" data-step="1"><span class="tag">&lt;html&gt;</span><p class="body" style="font-size:24px">Structure: what's on the page</p></div>
+    <div class="card" data-step="2"><span class="tag">&lt;style&gt;</span><p class="body" style="font-size:24px">Looks: how it's styled <span class="hand" data-step="4" style="font-size:30px;display:block">delete it → ugly, still works</span></p></div>
+    <div class="card" data-step="3"><span class="tag">&lt;script&gt;</span><p class="body" style="font-size:24px">Behaviour: what happens on click <span class="hand" data-step="5" style="font-size:30px;display:block">delete it → pretty, dead</span></p></div>
+  </div>
+  <svg class="abs sketch" style="left:860px;top:180px" width="640" height="400" viewBox="0 0 640 400">
+    <g class="draw" data-step="1">
+      <rect class="ink fill-paper" x="10" y="10" width="620" height="380" rx="8"/>
+      <path class="ink" d="M10 52 H630"/>
+      <circle class="ink" cx="34" cy="31" r="6"/><circle class="ink" cx="54" cy="31" r="6"/><circle class="ink" cx="74" cy="31" r="6"/>
+      <rect class="ink thin" x="110" y="20" width="420" height="22" rx="11"/>
+      <text x="126" y="36" class="mono muted" font-size="14">file:///pancakes.html</text>
+      <text x="50" y="104" class="serif" font-size="30">Pancake planner</text>
+      <rect class="ink" x="50" y="140" width="18" height="18"/><path class="ink thin" d="M84 150 H330"/>
+      <rect class="ink" x="50" y="180" width="18" height="18"/><path class="ink thin" d="M84 190 H290"/>
+      <rect class="ink" x="50" y="220" width="18" height="18"/><path class="ink thin" d="M84 230 H350"/>
+      <rect class="ink acc fill-soft" x="50" y="290" width="170" height="44" rx="6"/>
+      <text x="135" y="318" text-anchor="middle" class="accent" font-size="17">Scale for 4</text>
+    </g>
+  </svg>
+  <p class="body accent" data-step="6" style="margin-top:40px">The browser you already have is the runtime.</p>
+</section>
+
+<section class="scene">
+  <h1>The minimum vocabulary</h1>
+  <div class="row" style="gap:90px;margin-top:10px">
+    <ol class="col" style="list-style:none;gap:26px;width:620px">
+      <li data-step="1" class="row" style="gap:22px"><span class="label accent">1</span><div><b style="font-weight:500;font-size:24px">Sections</b><div class="small">Header, list, form, footer. Think in blocks.</div></div></li>
+      <li data-step="2" class="row" style="gap:22px"><span class="label accent">2</span><div><b style="font-weight:500;font-size:24px">State</b><div class="small">What the app remembers right now.</div></div></li>
+      <li data-step="3" class="row" style="gap:22px"><span class="label accent">3</span><div><b style="font-weight:500;font-size:24px">Events</b><div class="small">What happens on a click, a keypress, a dropped file.</div></div></li>
+      <li data-step="4" class="row" style="gap:22px"><span class="label accent">4</span><div><b style="font-weight:500;font-size:24px">Data as JSON</b><div class="small">Keep the data apart from the logic.</div></div></li>
+    </ol>
+    <ol class="col" style="list-style:none;gap:26px;width:620px">
+      <li data-step="5" class="row" style="gap:22px"><span class="label accent">5</span><div><b style="font-weight:500;font-size:24px"><code>localStorage</code></b><div class="small">Memory that survives a refresh.</div></div></li>
+      <li data-step="6" class="row" style="gap:22px"><span class="label accent">6</span><div><b style="font-weight:500;font-size:24px">APIs and keys</b><div class="small">Calling other services. Keys never go in the code.</div></div></li>
+      <li data-step="7" class="row" style="gap:22px"><span class="label accent">7</span><div><b style="font-weight:500;font-size:24px">Context window</b><div class="small">What the model can see at once.</div></div></li>
+      <li data-step="8" class="row" style="gap:22px"><span class="label accent">8</span><div><b style="font-weight:500;font-size:24px">Spec</b><div class="small">The page you write before you prompt.</div></div></li>
+    </ol>
+  </div>
+</section>
+
+<!-- ================= 5 · The recipe ================= -->
+<section class="scene" data-chapter="The recipe">
+  <h1>The home-cooked build cycle</h1>
+  <svg class="sketch" width="700" height="540" viewBox="0 0 700 540">
+    <circle class="ink thin faint draw" cx="330" cy="270" r="200"/>
+    <g font-size="22">
+      <g data-step="1" class="pop"><circle class="ink fill-paper" cx="330" cy="70" r="40"/><text x="330" y="79" text-anchor="middle" class="serif" font-size="28">1</text></g>
+      <path class="ink draw" data-step="2" d="M-8 -7 L4 0 L-8 7" transform="translate(448 108) rotate(36)"/>
+      <g data-step="2" class="pop"><circle class="ink fill-paper" cx="520" cy="208" r="40"/><text x="520" y="217" text-anchor="middle" class="serif" font-size="28">2</text></g>
+      <path class="ink draw" data-step="3" d="M-8 -7 L4 0 L-8 7" transform="translate(520 332) rotate(108)"/>
+      <g data-step="3" class="pop"><circle class="ink acc fill-soft" cx="448" cy="432" r="46" style="stroke-width:2.4"/><text x="448" y="441" text-anchor="middle" class="serif accent" font-size="28">3</text></g>
+      <path class="ink draw" data-step="4" d="M-8 -7 L4 0 L-8 7" transform="translate(330 470) rotate(180)"/>
+      <g data-step="4" class="pop"><circle class="ink fill-paper" cx="212" cy="432" r="40"/><text x="212" y="441" text-anchor="middle" class="serif" font-size="28">4</text></g>
+      <path class="ink draw" data-step="5" d="M-8 -7 L4 0 L-8 7" transform="translate(140 332) rotate(252)"/>
+      <g data-step="5" class="pop"><circle class="ink fill-paper" cx="140" cy="208" r="40"/><text x="140" y="217" text-anchor="middle" class="serif" font-size="28">5</text></g>
+      <path class="ink acc draw" data-step="6" style="stroke-width:2.4" d="M-10 -9 L5 0 L-10 9" transform="translate(212 108) rotate(324)"/>
+    </g>
+    <text x="330" y="282" text-anchor="middle" class="hand" font-size="34" data-step="6">then go again</text>
+  </svg>
+  <ol class="abs col" style="left:820px;top:200px;width:680px;list-style:none;gap:24px">
+    <li data-step="1"><b style="font-weight:500;font-size:25px">1 · Problem</b><div class="small">Narrow it. A small thing, not a big thing.</div></li>
+    <li data-step="2"><b style="font-weight:500;font-size:25px">2 · App flow</b> <span class="label">optional</span><div class="small">Sketch the screens and what happens on click.</div></li>
+    <li data-step="3"><b class="accent" style="font-weight:500;font-size:25px">3 · Spec</b><div class="small">Write what you want before you prompt.</div></li>
+    <li data-step="4"><b style="font-weight:500;font-size:25px">4 · Build</b><div class="small">Hand the spec to any AI tool. Expect ~90% on the first pass.</div></li>
+    <li data-step="5"><b style="font-weight:500;font-size:25px">5 · Use and improve</b><div class="small">Notice the friction, fix it, keep using it.</div></li>
+  </ol>
+</section>
+
+<section class="scene">
+  <span class="kicker">stage 3</span>
+  <h1>Spec first. Write it yourself.</h1>
+  <div class="row" style="gap:70px">
+    <pre class="code" style="width:700px;font-size:19px"><span class="muted">spec.md</span>
+<span data-step="1" style="display:block"># Pancake Planner
+## Overview
+Plan weekend pancakes for a family of 4.
+</span><span data-step="2" style="display:block">## Tech stack
+One index.html. Plain HTML, CSS, JS.
+Save everything in localStorage.
+</span><span data-step="3" style="display:block">## Key features
+- scale the recipe by number of guests
+- shopping list from the scaled recipe
+- one timer per batch</span></pre>
+    <div class="col" style="width:600px;gap:28px;margin-top:20px">
+      <p class="body" data-step="4">Draft version one by hand. Dictation is fine.</p>
+      <p class="body" data-step="5">Then let a thinking model fill the gaps.</p>
+      <p class="hand" data-step="6" style="font-size:36px">specify well → good code, not slop</p>
+    </div>
+  </div>
+</section>
+
+<section class="scene">
+  <h1>A conversation is a pot that fills up</h1>
+  <svg class="sketch" width="1400" height="440" viewBox="0 0 1400 440">
+    <text x="60" y="186" class="t-label muted" font-size="17">context window</text>
+    <rect class="ink draw" x="60" y="200" width="1200" height="64" style="stroke-width:2"/>
+    <g font-size="16" text-anchor="middle">
+      <g data-step="1"><rect x="62" y="202" width="118" height="60" style="fill:var(--faint)"/><text x="121" y="296">instructions</text></g>
+      <g data-step="2"><rect x="180" y="202" width="180" height="60" style="fill:var(--accent-soft)"/><text x="270" y="296">your spec</text></g>
+      <g data-step="3"><rect x="360" y="202" width="260" height="60" style="fill:url(#hatch);opacity:.5"/><text x="490" y="296">app v1</text></g>
+      <g data-step="4"><rect x="620" y="202" width="140" height="60" style="fill:var(--faint)"/><text x="690" y="296">screenshot</text></g>
+      <g data-step="5"><rect x="760" y="202" width="380" height="60" style="fill:url(#hatch);opacity:.5"/><text x="950" y="296">app v2 + errors</text></g>
+    </g>
+    <text x="60" y="56" class="t-label muted" font-size="17" data-step="6">answer quality</text>
+    <path class="ink acc draw" data-step="6" style="stroke-width:2.4" d="M60 80 H560 C 760 86, 900 150, 1140 168"/>
+    <text x="1160" y="160" class="hand" font-size="38" data-step="6">context rot</text>
+  </svg>
+  <p class="body" data-step="7">Fix: start a fresh chat and paste the spec.</p>
+</section>
+
+<section class="scene">
+  <h1>Show, don't tell</h1>
+  <div class="row" style="gap:80px;margin-top:20px">
+    <div class="card soft" data-dim="3" style="width:560px">
+      <p class="qt muted" style="font-size:25px">“the button on the right under the list is kind of too big and the colour is off and maybe it should sit closer to the…”</p>
+    </div>
+    <svg class="sketch" width="660" height="380" viewBox="0 0 660 380">
+      <g class="draw" data-step="1">
+        <rect class="ink fill-paper" x="10" y="10" width="640" height="360" rx="8"/>
+        <path class="ink" d="M10 50 H650"/>
+        <path class="ink thin" d="M50 100 H400 M50 140 H360 M50 180 H420"/>
+        <rect class="ink" x="330" y="230" width="280" height="100" rx="8"/>
+      </g>
+      <ellipse class="ink acc draw" data-step="2" style="stroke-width:3" cx="470" cy="280" rx="175" ry="78"/>
+      <text x="280" y="352" text-anchor="end" class="hand" font-size="34" data-step="2">this, half the size</text>
+    </svg>
+  </div>
+  <p class="body" data-step="4" style="margin-top:36px">A screenshot with one circle beats a paragraph.</p>
+</section>
+
+<!-- ================= 6 · Pick your stove ================= -->
+<section class="scene" data-chapter="Pick your stove">
+  <h1>Pick your stove</h1>
+  <div class="row" style="gap:110px;margin-top:20px">
+    <div class="col" style="width:420px">
+      <span style="font:500 44px/1.15 var(--serif)">Start with <mark>zero installs</mark>.</span>
+      <span class="body" style="font-size:22px;line-height:1.45">Most people in the last cohort had no paid AI subscription. Everything today works on a free chat plan.</span>
+    </div>
+    <div class="col" style="gap:26px">
+      <div data-step="5"><b style="font-weight:500;font-size:23px">Hosted builders</b> <span class="label">Lovable · v0 · Replit · AI Studio</span><br><span class="label">when other people need logins</span></div>
+      <div data-step="4"><b style="font-weight:500;font-size:23px">Coding agents</b> <span class="label">Claude Code · Codex · Cursor</span><br><span class="label">edit a folder, run it, test it</span></div>
+      <div data-step="3"><b style="font-weight:500;font-size:23px">Claude Desktop / Cowork</b><br><span class="label">reads and writes your local files</span></div>
+      <div data-step="2"><b style="font-weight:500;font-size:23px">Artifacts with storage, install as app</b> <span class="label">paid plans</span><br><span class="label">data that persists, an app in your Dock</span></div>
+      <div data-step="1" class="row" style="gap:24px;align-items:center"><div><b class="accent" style="font-weight:500;font-size:23px">Chat + artifact</b> <span class="label">free</span><br><span class="label">describe → preview → save as .html</span></div><span class="hand" data-step="6" style="font-size:34px">everything today works here</span></div>
+    </div>
+  </div>
+  <p class="src">poll from the February 2026 cohort</p>
+</section>
+
+<!-- ================= 7 · Serving it to others ================= -->
+<section class="scene" data-chapter="Serving it to others">
+  <span class="kicker">when the meal leaves the house</span>
+  <p class="lede" style="font-size:48px">
+    <span data-dim="2">For you, rough edges are fine.</span><br>
+    <span data-step="1">For anyone else, the <mark>support tax</mark> arrives.</span>
+  </p>
+  <div class="row" style="gap:90px;margin-top:40px">
+    <div class="col" data-step="2" style="align-items:center;width:200px"><svg class="draw sketch" data-step="2" width="90" height="90" viewBox="0 0 100 100"><rect class="ink" x="22" y="45" width="56" height="44" rx="4"/><path class="ink" d="M34 45 V32 A16 16 0 0 1 66 32 V45"/></svg><span class="body" style="font-size:22px">logins</span></div>
+    <div class="col" data-step="3" style="align-items:center;width:200px"><svg class="draw sketch" data-step="3" width="90" height="90" viewBox="0 0 100 100"><path class="ink" d="M25 10 H65 L80 25 V90 H25 Z M65 10 V25 H80 M35 45 H70 M35 58 H70 M35 71 H58"/></svg><span class="body" style="font-size:22px">privacy, deletion</span></div>
+    <div class="col" data-step="4" style="align-items:center;width:200px"><svg class="draw sketch" data-step="4" width="90" height="90" viewBox="0 0 100 100"><circle class="ink" cx="32" cy="50" r="16"/><path class="ink" d="M48 50 H88 M76 50 V64 M86 50 V60"/></svg><span class="body" style="font-size:22px">API keys</span></div>
+    <div class="col" data-step="5" style="align-items:center;width:200px"><svg class="draw sketch" data-step="5" width="90" height="90" viewBox="0 0 100 100"><path class="ink" d="M80 50 A30 30 0 1 1 65 24 M58 14 L67 24 L55 30"/></svg><span class="body" style="font-size:22px">updates, support</span></div>
+  </div>
+  <p class="qt muted" data-step="6" style="margin-top:44px;max-width:1150px">“Leave me in charge of a critical database and you will return to a smoldering crater.” <span class="label">Robin Sloan</span></p>
+</section>
+
+<section class="scene">
+  <h1>Three house rules</h1>
+  <ol class="col" style="list-style:none;gap:40px;margin-top:30px">
+    <li data-step="1" class="row" style="gap:30px"><span class="big accent" style="font-size:64px;width:60px">1</span><div><b style="font-weight:500;font-size:32px">Keys never live in the code.</b><div class="small" style="font-size:22px">The user pastes their own key at runtime. Nothing ships with one.</div></div></li>
+    <li data-step="2" class="row" style="gap:30px"><span class="big accent" style="font-size:64px;width:60px">2</span><div><b style="font-weight:500;font-size:32px">Private by default.</b><div class="small" style="font-size:22px">Share the link with one person before you share it with everyone.</div></div></li>
+    <li data-step="3" class="row" style="gap:30px"><span class="big accent" style="font-size:64px;width:60px">3</span><div><b style="font-weight:500;font-size:32px">Keep a copy you own.</b><div class="small" style="font-size:22px">Export the <code>.html</code>. Put it in a folder or a repo you control.</div></div></li>
+  </ol>
+</section>
+
+<!-- ================= 8 · Your turn ================= -->
+<section class="scene" data-chapter="Your turn">
+  <span class="kicker">Ivan Illich · Tools for Conviviality · 1973</span>
+  <p class="lede" style="margin-top:36px">
+    <span>“People need new tools to work with</span><br>
+    <span data-step="1">rather than tools that ‘work’ for them.”</span>
+  </p>
+  <p class="body" data-step="2" style="margin-top:60px;max-width:1050px">A convivial tool: anybody can use it, as often or as seldom as they like, for <mark data-fx="3">a purpose they choose</mark>.</p>
+  <p class="src">Ivan Illich, Tools for Conviviality, 1973, p. 17 (quote) and p. 30 (paraphrase)</p>
+</section>
+
+<section class="scene">
+  <span class="kicker">my own kitchen</span>
+  <h1>105 apps started this year</h1>
+  <div class="row" style="gap:80px;margin-top:10px">
+    <svg width="560" height="270" viewBox="0 0 560 270">
+      <g data-step="1"><circle class="ink fill-paper" cx="25" cy="25" r="10"/><circle class="ink fill-paper" cx="62" cy="25" r="10"/><circle class="ink fill-paper" cx="99" cy="25" r="10"/><circle class="ink fill-paper" cx="136" cy="25" r="10"/><circle class="ink fill-paper" cx="173" cy="25" r="10"/><circle class="ink fill-paper" cx="210" cy="25" r="10"/><circle class="ink fill-paper" cx="247" cy="25" r="10"/><circle class="ink fill-paper" cx="284" cy="25" r="10"/><circle class="ink fill-paper" cx="321" cy="25" r="10"/><circle class="ink fill-paper" cx="358" cy="25" r="10"/><circle class="ink fill-paper" cx="395" cy="25" r="10"/><circle class="ink fill-paper" cx="432" cy="25" r="10"/><circle class="ink fill-paper" cx="469" cy="25" r="10"/><circle class="ink fill-paper" cx="506" cy="25" r="10"/><circle class="ink fill-paper" cx="543" cy="25" r="10"/><circle class="ink fill-paper" cx="25" cy="62" r="10"/><circle class="ink fill-paper" cx="62" cy="62" r="10"/><circle class="ink fill-paper" cx="99" cy="62" r="10"/><circle class="ink fill-paper" cx="136" cy="62" r="10"/><circle class="ink fill-paper" cx="173" cy="62" r="10"/><circle class="ink fill-paper" cx="210" cy="62" r="10"/><circle class="ink fill-paper" cx="247" cy="62" r="10"/><circle class="ink fill-paper" cx="284" cy="62" r="10"/><circle class="ink fill-paper" cx="321" cy="62" r="10"/><circle class="ink fill-paper" cx="358" cy="62" r="10"/><circle class="ink fill-paper" cx="395" cy="62" r="10"/><circle class="ink fill-paper" cx="432" cy="62" r="10"/><circle class="ink fill-paper" cx="469" cy="62" r="10"/><circle class="ink fill-paper" cx="506" cy="62" r="10"/><circle class="ink fill-paper" cx="543" cy="62" r="10"/><circle class="ink fill-paper" cx="25" cy="99" r="10"/><circle class="ink fill-paper" cx="62" cy="99" r="10"/><circle class="ink fill-paper" cx="99" cy="99" r="10"/><circle class="ink fill-paper" cx="136" cy="99" r="10"/><circle class="ink fill-paper" cx="173" cy="99" r="10"/><circle class="ink fill-paper" cx="210" cy="99" r="10"/><circle class="ink fill-paper" cx="247" cy="99" r="10"/><circle class="ink fill-paper" cx="284" cy="99" r="10"/><circle class="ink fill-paper" cx="321" cy="99" r="10"/><circle class="ink fill-paper" cx="358" cy="99" r="10"/><circle class="ink fill-paper" cx="395" cy="99" r="10"/><circle class="ink fill-paper" cx="432" cy="99" r="10"/><circle class="ink fill-paper" cx="469" cy="99" r="10"/><circle class="ink fill-paper" cx="506" cy="99" r="10"/><circle class="ink fill-paper" cx="543" cy="99" r="10"/><circle class="ink fill-paper" cx="25" cy="136" r="10"/><circle class="ink fill-paper" cx="62" cy="136" r="10"/><circle class="ink fill-paper" cx="99" cy="136" r="10"/><circle class="ink fill-paper" cx="136" cy="136" r="10"/><circle class="ink fill-paper" cx="173" cy="136" r="10"/><circle class="ink fill-paper" cx="210" cy="136" r="10"/><circle class="ink fill-paper" cx="247" cy="136" r="10"/><circle class="ink fill-paper" cx="284" cy="136" r="10"/><circle class="ink fill-paper" cx="321" cy="136" r="10"/><circle class="ink fill-paper" cx="358" cy="136" r="10"/><circle class="ink fill-paper" cx="395" cy="136" r="10"/><circle class="ink fill-paper" cx="432" cy="136" r="10"/><circle class="ink fill-paper" cx="469" cy="136" r="10"/><circle class="ink fill-paper" cx="506" cy="136" r="10"/><circle class="ink fill-paper" cx="543" cy="136" r="10"/><circle class="ink fill-paper" cx="25" cy="173" r="10"/><circle class="ink fill-paper" cx="62" cy="173" r="10"/><circle class="ink fill-paper" cx="99" cy="173" r="10"/><circle class="ink fill-paper" cx="136" cy="173" r="10"/><circle class="ink fill-paper" cx="173" cy="173" r="10"/><circle class="ink fill-paper" cx="210" cy="173" r="10"/><circle class="ink fill-paper" cx="247" cy="173" r="10"/><circle class="ink fill-paper" cx="284" cy="173" r="10"/><circle class="ink fill-paper" cx="321" cy="173" r="10"/><circle class="ink fill-paper" cx="358" cy="173" r="10"/><circle class="ink fill-paper" cx="395" cy="173" r="10"/><circle class="ink fill-paper" cx="432" cy="173" r="10"/><circle class="ink fill-paper" cx="469" cy="173" r="10"/><circle class="ink fill-paper" cx="506" cy="173" r="10"/><circle class="ink fill-paper" cx="543" cy="173" r="10"/><circle class="ink fill-paper" cx="25" cy="210" r="10"/><circle class="ink fill-paper" cx="62" cy="210" r="10"/><circle class="ink fill-paper" cx="99" cy="210" r="10"/><circle class="ink fill-paper" cx="136" cy="210" r="10"/><circle class="ink fill-paper" cx="173" cy="210" r="10"/><circle class="ink fill-paper" cx="210" cy="210" r="10"/><circle class="ink fill-paper" cx="247" cy="210" r="10"/><circle class="ink fill-paper" cx="284" cy="210" r="10"/><circle class="ink fill-paper" cx="321" cy="210" r="10"/><circle class="ink fill-paper" cx="358" cy="210" r="10"/><circle class="ink fill-paper" cx="395" cy="210" r="10"/><circle class="ink fill-paper" cx="432" cy="210" r="10"/><circle class="ink fill-paper" cx="469" cy="210" r="10"/><circle class="ink fill-paper" cx="506" cy="210" r="10"/><circle class="ink fill-paper" cx="543" cy="210" r="10"/><circle class="ink fill-paper" cx="25" cy="247" r="10"/><circle class="ink fill-paper" cx="62" cy="247" r="10"/><circle class="ink fill-paper" cx="99" cy="247" r="10"/><circle class="ink fill-paper" cx="136" cy="247" r="10"/><circle class="ink fill-paper" cx="173" cy="247" r="10"/><circle class="ink fill-paper" cx="210" cy="247" r="10"/><circle class="ink fill-paper" cx="247" cy="247" r="10"/><circle class="ink fill-paper" cx="284" cy="247" r="10"/><circle class="ink fill-paper" cx="321" cy="247" r="10"/><circle class="ink fill-paper" cx="358" cy="247" r="10"/><circle class="ink fill-paper" cx="395" cy="247" r="10"/><circle class="ink fill-paper" cx="432" cy="247" r="10"/><circle class="ink fill-paper" cx="469" cy="247" r="10"/><circle class="ink fill-paper" cx="506" cy="247" r="10"/><circle class="ink fill-paper" cx="543" cy="247" r="10"/></g>
+      <g data-step="2"><circle class="fill-acc pop" cx="136" cy="25" r="10"/><circle class="fill-acc pop" cx="284" cy="62" r="10"/><circle class="fill-acc pop" cx="99" cy="136" r="10"/><circle class="fill-acc pop" cx="321" cy="173" r="10"/><circle class="fill-acc pop" cx="247" cy="247" r="10"/></g>
+    </svg>
+    <ul class="col" data-step="2" style="list-style:none;gap:14px;width:700px">
+      <li><code>question-card</code> <span class="small">a student's question, big on yellow</span></li>
+      <li><code>speed-chess-clock</code> <span class="small">a blitz clock with a QR code</span></li>
+      <li><code>rocket-design-lab</code> <span class="small">sliders for model-rocket stability</span></li>
+      <li><code>decision-swiper</code> <span class="small">swipe through options to choose</span></li>
+      <li><code>video-quiz</code> <span class="small">a video turned into chapters and quizzes</span></li>
+    </ul>
+  </div>
+  <p class="body" data-step="3" style="margin-top:36px">76 are still on disk. Most have exactly one user: me.</p>
+  <p class="hand" data-step="4" style="font-size:38px;margin-left:700px">home-cooked, used daily</p>
+  <p class="src">App Log, ~/Desktop/projects/apps, 3 Dec 2026</p>
+</section>
+
+<section class="scene">
+  <p class="lede" style="margin-top:120px;font-size:72px">
+    <span>Cook something</span><br>
+    <span data-step="1">for <mark>someone you know</mark>.</span>
+  </p>
+  <p class="qt muted" data-step="2" style="margin-top:50px">“Is it simply … the feeling of being home?” <span class="label">Robin Sloan</span></p>
+  <p class="hand abs" data-step="3" style="font-size:54px;left:1120px;top:520px">Let's build.</p>
+</section>
+
+<!-- ===================== SCENES END ======================= -->
+  <div id="timeline"><div class="rail"></div><div class="fill"></div>
+    <div id="mascot"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M13 6 q-1.6 -2 0 -4 M19 6 q1.6 -2 0 -4" style="stroke:var(--accent)"/>
+      <path d="M9 11.5 C9 8 23 8 23 11.5 Z" style="fill:var(--paper)"/><circle cx="16" cy="7.6" r="1.3" style="fill:var(--paper)"/>
+      <path d="M6.5 12.5 H25.5 V21.5 C25.5 27.5 6.5 27.5 6.5 21.5 Z" style="fill:var(--paper)"/>
+      <path d="M6.5 15 H3.8 M25.5 15 H28.2"/>
+      <circle class="eye" cx="12.5" cy="18" r="1.6" fill="currentColor" stroke="none"/><circle class="eye" cx="19.5" cy="18" r="1.6" fill="currentColor" stroke="none"/>
+      <path d="M14.5 21.6 q1.5 1.2 3 0" stroke-width="1"/>
+      <path d="M12 26.5 v3 M20 26.5 v3" style="stroke:var(--accent)"/>
+    </svg></div>
+  </div>
+</div>
+
+<script>
+/* ===== scene-deck engine (no edits needed) ===== */
+(() => {
+  const stage = document.getElementById('stage');
+  const scenes = [...document.querySelectorAll('.scene')];
+  const SHAPES = 'path,line,polyline,polygon,circle,ellipse,rect';
+  const KEYS = ['step', 'fx', 'dim', 'out'];
+
+  // Prep draw-on shapes: measure stroke length, stagger children.
+  document.querySelectorAll('.draw').forEach(g => {
+    if (!g.hasAttribute('data-step')) g.dataset.step = 0;
+    const shapes = g.matches(SHAPES) ? [g] : [...g.querySelectorAll(SHAPES)];
+    shapes.forEach((s, i) => {
+      if (s.getAttribute('stroke-dasharray')) return s.classList.add('draw-fade'); // keep authored dashes; fade instead
+      s.classList.add('draw-shape');
+      s.style.setProperty('--len', Math.ceil(s.getTotalLength ? s.getTotalLength() : 2000) + 1);
+      if (!s.style.getPropertyValue('--i')) s.style.setProperty('--i', i);
+    });
+  });
+
+  // Flatten scenes into a global step list; chapters start at scenes with data-chapter.
+  const steps = [], chapters = [];
+  scenes.forEach((sc, i) => {
+    const nums = [...sc.querySelectorAll(KEYS.map(k => `[data-${k}]`).join())]
+      .flatMap(e => KEYS.map(k => +e.dataset[k] || 0));
+    const n = Math.max(0, ...nums);
+    if (sc.dataset.chapter || !chapters.length) chapters.push({ title: sc.dataset.chapter || '', start: steps.length });
+    for (let k = 0; k <= n; k++) steps.push([i, k]);
+  });
+  const last = Math.max(1, steps.length - 1);
+
+  // Timeline dots
+  const tl = document.getElementById('timeline'), fill = tl.querySelector('.fill'), mascot = document.getElementById('mascot');
+  const dots = chapters.map((c, i) => {
+    const d = document.createElement('div');
+    d.className = 'dot'; d.style.left = (c.start / last * 100) + '%';
+    d.innerHTML = `<b>${i + 1}</b>` + (c.title ? `<i>${c.title}</i>` : '');
+    tl.appendChild(d); return d;
+  });
+
+  function apply(sc, k) {
+    for (const e of sc.querySelectorAll('[data-step]')) e.classList.toggle('on', k >= +e.dataset.step);
+    for (const e of sc.querySelectorAll('[data-fx]')) e.classList.toggle('fx-on', k >= +e.dataset.fx);
+    for (const e of sc.querySelectorAll('[data-dim]')) e.classList.toggle('dimmed', k >= +e.dataset.dim);
+    for (const e of sc.querySelectorAll('[data-out]')) e.classList.toggle('gone', k >= +e.dataset.out);
+  }
+  function instant(sc, k) { sc.classList.add('reset'); apply(sc, k); sc.offsetWidth; sc.classList.remove('reset'); }
+  scenes.forEach(sc => instant(sc, -1));
+
+  let cur = -1, active = -1;
+  const timers = new Map();
+  function go(g, animate = true) {
+    g = Math.max(0, Math.min(steps.length - 1, g | 0));
+    if (g === cur) return;
+    const forward = g > cur, [si, k] = steps[g];
+    if (si !== active) {
+      const old = scenes[active];
+      if (old) { old.classList.remove('active'); timers.set(old, setTimeout(() => instant(old, -1), 500)); }
+      const sc = scenes[si];
+      clearTimeout(timers.get(sc));
+      // Entering a scene mid-way (going back / seeking) shows its state at once.
+      instant(sc, animate && forward && k === 0 ? -1 : k);
+      sc.classList.add('active'); active = si;
+    }
+    apply(scenes[si], k);
+    mascot.classList.toggle('back', !forward && cur !== -1);
+    if (cur !== -1) { mascot.classList.add('walk'); clearTimeout(go.w); go.w = setTimeout(() => mascot.classList.remove('walk'), 550); }
+    cur = g;
+    const pct = cur / last * 100 + '%';
+    fill.style.width = pct; mascot.style.left = pct;
+    dots.forEach((d, i) => d.classList.toggle('past', chapters[i].start <= cur));
+    history.replaceState(null, '', '#' + cur);
+  }
+
+  addEventListener('keydown', e => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const K = e.key;
+    if (['ArrowRight', 'ArrowDown', ' ', 'PageDown', 'Enter'].includes(K)) go(cur + 1);
+    else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(K)) go(cur - 1);
+    else if (K === 'Home') go(0);
+    else if (K === 'End') go(steps.length - 1);
+    else if (/^[1-9]$/.test(K) && chapters[K - 1]) go(chapters[K - 1].start);
+    else if (K === 'f') document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+    else return;
+    e.preventDefault();
+  });
+
+  // Click or drag the timeline to scrub.
+  const seek = e => { const r = tl.getBoundingClientRect(); go(Math.round((e.clientX - r.left) / r.width * last)); };
+  tl.addEventListener('pointerdown', e => { tl.setPointerCapture(e.pointerId); seek(e); tl.onpointermove = seek; });
+  tl.addEventListener('pointerup', () => tl.onpointermove = null);
+
+  const fit = () => { const s = Math.min(innerWidth / 1600, innerHeight / 900); stage.style.transform = `translate(-50%,-50%) scale(${s})`; };
+  addEventListener('resize', fit); fit();
+  const h = +location.hash.slice(1) || 0; go(h, h === 0);
+  window.deck = { go, steps, chapters, get cur() { return cur; } };
+})();
+</script>
+</body>
+</html>
