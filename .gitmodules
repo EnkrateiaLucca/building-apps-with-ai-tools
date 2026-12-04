@@ -1,0 +1,3 @@
+[submodule "demos/live-demos/simple-quiz-app-live"]
+	path = demos/live-demos/simple-quiz-app-live
+	url = https://github.com/EnkrateiaLucca/simple-quiz-live.git
